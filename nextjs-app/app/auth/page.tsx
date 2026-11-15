@@ -1,10 +1,10 @@
 'use client';
 
-import React, { useState, useEffect, Suspense } from 'react';
+import React, { useState, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from '@/lib/auth-context';
 import { api } from '@/lib/api-client';
-import { Lock, Mail, User, BookOpen, AlertCircle, CheckCircle2 } from 'lucide-react';
+import { Lock, Mail, User, BookOpen, AlertCircle, CheckCircle2, Eye, EyeOff } from 'lucide-react';
 import { Github } from '@/components/icons/GithubIcon';
 import Link from 'next/link';
 import { BrandLogo, BrandTitle } from '@/components/BrandLogo';
@@ -18,23 +18,43 @@ function AuthForm() {
   const isDark = theme === 'dark';
   const isDim = theme === 'dim';
 
-  const [isRegister, setIsRegister] = useState(false);
+  const isRegister = searchParams.get('register') === 'true';
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [fullName, setFullName] = useState('');
   const [nim, setNim] = useState('');
   const [githubUsername, setGithubUsername] = useState('');
   const [loading, setLoading] = useState(false);
-  const [feedback, setFeedback] = useState<{ message: string; isError: boolean } | null>(null);
+  const [feedback, setFeedback] = useState<{ message: string; isError: boolean; suggestLogin?: boolean } | null>(null);
 
-  useEffect(() => {
-    setIsRegister(searchParams.get('register') === 'true');
-  }, [searchParams]);
+  const switchAuthMode = (registerMode: boolean) => {
+    setPassword('');
+    setConfirmPassword('');
+    setShowPassword(false);
+    setShowConfirmPassword(false);
+    setFeedback(null);
+    router.push(registerMode ? '/auth?register=true' : '/auth');
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setLoading(true);
     setFeedback(null);
+
+    if (isRegister) {
+      if (password.length < 6) {
+        setFeedback({ message: 'Kata sandi minimal terdiri dari 6 karakter.', isError: true });
+        return;
+      }
+      if (password !== confirmPassword) {
+        setFeedback({ message: 'Konfirmasi kata sandi tidak sama dengan kata sandi.', isError: true });
+        return;
+      }
+    }
+
+    setLoading(true);
 
     try {
       if (isRegister) {
@@ -55,13 +75,13 @@ function AuthForm() {
         setTimeout(() => router.push('/dashboard'), 600);
       } else {
         // FR-01: Login dengan email & password
-        await login(email.trim().toLowerCase(), password);
+        const loggedUser = await login(email.trim().toLowerCase(), password);
         setFeedback({
           message: 'Login berhasil! Mengalihkan...',
           isError: false,
         });
 
-        const isUserAdmin = email.toLowerCase().includes('admin');
+        const isUserAdmin = loggedUser?.role?.toLowerCase() === 'admin';
         setTimeout(() => {
           if (isUserAdmin) {
             router.push('/admin');
@@ -71,18 +91,23 @@ function AuthForm() {
         }, 500);
       }
     } catch (err: any) {
+      let rawMsg = err.message || (isRegister ? 'Registrasi gagal. Pastikan email/NIM belum terdaftar.' : 'Email atau kata sandi tidak valid.');
+      let suggestLogin = false;
+      if (rawMsg === 'Failed to fetch' || rawMsg.includes('Failed to fetch')) {
+        rawMsg = 'Gagal terhubung ke server backend FastAPI (Port 8000). Pastikan backend aktif.';
+      } else if (isRegister && rawMsg.toLowerCase().includes('sudah terdaftar')) {
+        suggestLogin = true;
+      } else if (!isRegister && (err?.status === 401 || rawMsg.toLowerCase().includes('tidak valid'))) {
+        rawMsg = 'Email atau kata sandi tidak valid. Periksa kembali ejaan sandi lewat ikon mata, atau hubungi Administrator untuk reset sandi jika lupa.';
+      }
       setFeedback({
-        message: err.message || (isRegister ? 'Registrasi gagal. Pastikan email/NIM belum terdaftar.' : 'Email atau kata sandi tidak valid.'),
+        message: rawMsg,
         isError: true,
+        suggestLogin,
       });
     } finally {
       setLoading(false);
     }
-  };
-
-  const handleQuickPreset = (presetEmail: string) => {
-    setEmail(presetEmail);
-    setPassword('password123');
   };
 
   return (
@@ -120,23 +145,34 @@ function AuthForm() {
         {/* Feedback Alert */}
         {feedback && (
           <div
-            className={`p-3.5 rounded-2xl text-xs font-semibold flex items-center gap-2.5 ${
+            className={`p-3.5 rounded-2xl text-xs font-semibold flex flex-col gap-2 ${
               feedback.isError
                 ? 'bg-rose-50 border border-rose-200 text-rose-700'
                 : 'bg-emerald-50 border border-emerald-200 text-emerald-700'
             }`}
           >
-            {feedback.isError ? (
-              <AlertCircle className="w-4 h-4 shrink-0" />
-            ) : (
-              <CheckCircle2 className="w-4 h-4 shrink-0" />
+            <div className="flex items-start gap-2.5">
+              {feedback.isError ? (
+                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+              ) : (
+                <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
+              )}
+              <span>{feedback.message}</span>
+            </div>
+            {feedback.suggestLogin && (
+              <button
+                type="button"
+                onClick={() => switchAuthMode(false)}
+                className="self-start ml-6 text-[11px] font-bold text-primary-container hover:underline cursor-pointer"
+              >
+                Lanjut ke halaman Masuk ke Akun →
+              </button>
             )}
-            <span>{feedback.message}</span>
           </div>
         )}
 
         {/* Form */}
-        <form onSubmit={handleSubmit} className="space-y-4 text-xs">
+        <form key={isRegister ? 'register-form' : 'login-form'} onSubmit={handleSubmit} className="space-y-4 text-xs">
           
           {/* Register-only Fields (SKPL FR-01 & FR-02) */}
           {isRegister && (
@@ -150,7 +186,7 @@ function AuthForm() {
                     required
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
-                    placeholder="Contoh: Raden Satria"
+                    placeholder="Contoh: Nama Mahasiswa"
                     className={`w-full pl-10 pr-4 py-2.5 rounded-2xl border transition-all ${
       isDark
         ? 'bg-slate-800/80 border-slate-700 text-white placeholder:text-slate-500 focus:bg-slate-800 focus:border-purple-500'
@@ -171,7 +207,7 @@ function AuthForm() {
                     required
                     value={nim}
                     onChange={(e) => setNim(e.target.value)}
-                    placeholder="Contoh: V3925028"
+                    placeholder="Contoh: V3925001"
                     className={`w-full pl-10 pr-4 py-2.5 rounded-2xl border transition-all font-mono uppercase ${
       isDark
         ? 'bg-slate-800/80 border-slate-700 text-white placeholder:text-slate-500 focus:bg-slate-800 focus:border-purple-500'
@@ -192,7 +228,7 @@ function AuthForm() {
                     required
                     value={githubUsername}
                     onChange={(e) => setGithubUsername(e.target.value)}
-                    placeholder="Contoh: kho1rullll"
+                    placeholder="Contoh: username-github"
                     className={`w-full pl-10 pr-4 py-2.5 rounded-2xl border transition-all font-mono ${
       isDark
         ? 'bg-slate-800/80 border-slate-700 text-white placeholder:text-slate-500 focus:bg-slate-800 focus:border-purple-500'
@@ -211,15 +247,18 @@ function AuthForm() {
 
           {/* Email Field */}
           <div className="space-y-1.5">
-            <label className={`font-bold block ${isDark ? 'text-slate-200' : isDim ? 'text-purple-200' : 'text-slate-900'}`}>Alamat Email</label>
+            <label htmlFor="auth-email" className={`font-bold block ${isDark ? 'text-slate-200' : isDim ? 'text-purple-200' : 'text-slate-900'}`}>Alamat Email</label>
             <div className="relative">
               <Mail className="w-4 h-4 text-text-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
+                id="auth-email"
+                name="email"
                 type="email"
+                autoComplete="email"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="nama@student.itb.ac.id atau admin@projectmatch.ac.id"
+                placeholder="nama@email.com"
                 className={`w-full pl-10 pr-4 py-2.5 rounded-2xl border transition-all ${
       isDark
         ? 'bg-slate-800/80 border-slate-700 text-white placeholder:text-slate-500 focus:bg-slate-800 focus:border-purple-500'
@@ -233,16 +272,20 @@ function AuthForm() {
 
           {/* Password Field */}
           <div className="space-y-1.5">
-            <label className={`font-bold block ${isDark ? 'text-slate-200' : isDim ? 'text-purple-200' : 'text-slate-900'}`}>Kata Sandi (Argon2id)</label>
+            <label htmlFor={isRegister ? 'register-password' : 'login-password'} className={`font-bold block ${isDark ? 'text-slate-200' : isDim ? 'text-purple-200' : 'text-slate-900'}`}>Kata Sandi (Argon2id)</label>
             <div className="relative">
               <Lock className="w-4 h-4 text-text-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
-                type="password"
+                id={isRegister ? 'register-password' : 'login-password'}
+                name={isRegister ? 'new-password' : 'password'}
+                type={showPassword ? 'text' : 'password'}
+                autoComplete={isRegister ? 'new-password' : 'current-password'}
+                minLength={isRegister ? 6 : undefined}
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
-                className={`w-full pl-10 pr-4 py-2.5 rounded-2xl border transition-all ${
+                className={`w-full pl-10 pr-10 py-2.5 rounded-2xl border transition-all ${
       isDark
         ? 'bg-slate-800/80 border-slate-700 text-white placeholder:text-slate-500 focus:bg-slate-800 focus:border-purple-500'
         : isDim
@@ -250,8 +293,51 @@ function AuthForm() {
         : 'bg-slate-50/80 border-border-light text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-primary-container'
     }`}
               />
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
+                aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Lihat kata sandi'}
+              >
+                {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              </button>
             </div>
           </div>
+
+          {isRegister && (
+            <div className="space-y-1.5">
+              <label htmlFor="register-confirm-password" className={`font-bold block ${isDark ? 'text-slate-200' : isDim ? 'text-purple-200' : 'text-slate-900'}`}>Konfirmasi Kata Sandi</label>
+              <div className="relative">
+                <Lock className="w-4 h-4 text-text-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <input
+                  id="register-confirm-password"
+                  name="confirm-password"
+                  type={showConfirmPassword ? 'text' : 'password'}
+                  autoComplete="new-password"
+                  minLength={6}
+                  required
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  placeholder="••••••••"
+                  className={`w-full pl-10 pr-10 py-2.5 rounded-2xl border transition-all ${
+      isDark
+        ? 'bg-slate-800/80 border-slate-700 text-white placeholder:text-slate-500 focus:bg-slate-800 focus:border-purple-500'
+        : isDim
+        ? 'bg-[#251545]/80 border-purple-500/30 text-purple-50 placeholder:text-purple-300/40 focus:bg-[#2c1854] focus:border-purple-400'
+        : 'bg-slate-50/80 border-border-light text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-primary-container'
+    }`}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowConfirmPassword((prev) => !prev)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
+                  aria-label={showConfirmPassword ? 'Sembunyikan konfirmasi kata sandi' : 'Lihat konfirmasi kata sandi'}
+                >
+                  {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              </div>
+            </div>
+          )}
 
           {/* Submit Button */}
           <button
@@ -269,45 +355,6 @@ function AuthForm() {
           </button>
         </form>
 
-        {/* Preset Akun Demo Cepat */}
-        {!isRegister && (
-          <div className="pt-3 border-t border-border-light/60 space-y-2 text-xs">
-            <p className="text-[10px] font-bold uppercase tracking-wider text-text-muted text-center">
-              Pilihan Akun Cepat (Panduan Sistem):
-            </p>
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() => handleQuickPreset('satria@student.itb.ac.id')}
-                className={`p-2.5 rounded-2xl border text-left transition-all cursor-pointer ${
-    isDark
-      ? 'bg-slate-800/60 border-slate-700 hover:bg-slate-700/60 hover:border-purple-500/40 text-white'
-      : isDim
-      ? 'bg-[#251545]/60 border-purple-500/30 hover:bg-[#321c5d]/60 hover:border-purple-400/50 text-purple-100'
-      : 'bg-slate-50/70 border-border-light hover:bg-purple-50/50 hover:border-primary-container/40 text-slate-900'
-  }`}
-              >
-                <p className="font-bold text-[11px] text-text-heading">🎓 Mahasiswa</p>
-                <p className="text-[10px] text-text-muted font-mono truncate">satria@student.itb.ac.id</p>
-              </button>
-              <button
-                type="button"
-                onClick={() => handleQuickPreset('admin@projectmatch.ac.id')}
-                className={`p-2.5 rounded-2xl border text-left transition-all cursor-pointer ${
-    isDark
-      ? 'bg-slate-800/60 border-slate-700 hover:bg-slate-700/60 hover:border-purple-500/40 text-white'
-      : isDim
-      ? 'bg-[#251545]/60 border-purple-500/30 hover:bg-[#321c5d]/60 hover:border-purple-400/50 text-purple-100'
-      : 'bg-slate-50/70 border-border-light hover:bg-purple-50/50 hover:border-primary-container/40 text-slate-900'
-  }`}
-              >
-                <p className="font-bold text-[11px] text-text-heading">🛡️ Admin Kampus</p>
-                <p className="text-[10px] text-text-muted font-mono truncate">admin@projectmatch.ac.id</p>
-              </button>
-            </div>
-          </div>
-        )}
-
         {/* Toggle Login/Register */}
         <div className="text-center pt-2 text-xs text-text-body">
           {isRegister ? (
@@ -315,10 +362,7 @@ function AuthForm() {
               Sudah memiliki akun?{' '}
               <button
                 type="button"
-                onClick={() => {
-                  router.push('/auth');
-                  setFeedback(null);
-                }}
+                onClick={() => switchAuthMode(false)}
                 className="font-bold text-primary-container hover:underline cursor-pointer ml-1"
               >
                 Masuk di sini
@@ -329,10 +373,7 @@ function AuthForm() {
               Mahasiswa baru?{' '}
               <button
                 type="button"
-                onClick={() => {
-                  router.push('/auth?register=true');
-                  setFeedback(null);
-                }}
+                onClick={() => switchAuthMode(true)}
                 className="font-bold text-primary-container hover:underline cursor-pointer ml-1"
               >
                 Daftar akun di sini

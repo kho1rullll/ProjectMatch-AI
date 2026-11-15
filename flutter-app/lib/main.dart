@@ -1,15 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'core/services/api_service.dart';
 import 'core/theme/app_theme.dart';
 import 'features/auth/login_page.dart';
 import 'features/auth/register_page.dart';
 import 'features/main/main_layout.dart';
 import 'features/splash/splash_screen.dart';
 
-void main() {
-  WidgetsFlutterBinding.ensureInitialized();
+final GlobalKey<NavigatorState> rootNavigatorKey = GlobalKey<NavigatorState>();
 
-  // Set immersive edge-to-edge system navigation style
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await ApiService.instance.init();
+
+  ApiService.instance.onUnauthorized = () {
+    rootNavigatorKey.currentState?.pushNamedAndRemoveUntil('/login', (route) => false);
+  };
+
   SystemChrome.setSystemUIOverlayStyle(
     const SystemUiOverlayStyle(
       statusBarColor: Colors.transparent,
@@ -28,6 +35,7 @@ class ProjectMatchApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
+      navigatorKey: rootNavigatorKey,
       title: 'ProjectMatch AI',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,

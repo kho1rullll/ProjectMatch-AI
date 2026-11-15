@@ -3,10 +3,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import '../../core/services/api_service.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/brand_logo.dart';
 import '../../core/widgets/curved_header_clipper.dart';
 import '../auth/login_page.dart';
+import '../main/main_layout.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -16,49 +18,47 @@ class SplashScreen extends StatefulWidget {
 }
 
 class _SplashScreenState extends State<SplashScreen> {
-  Timer? _navigationTimer;
-
   @override
   void initState() {
     super.initState();
-    _navigationTimer = Timer(const Duration(milliseconds: 2600), () {
-      if (mounted) {
-        Navigator.of(context).pushReplacement(
-          PageRouteBuilder(
-            transitionDuration: const Duration(milliseconds: 950),
-            pageBuilder: (context, animation, secondaryAnimation) => const LoginPage(),
-            transitionsBuilder: (context, animation, secondaryAnimation, child) {
-              final curved = CurvedAnimation(
-                parent: animation,
-                curve: Curves.easeInOutCubic,
-              );
-
-              // Circular reveal / shape morph expanding from bottom to top
-              // while keeping the dark purple base underneath so Hero flight stays seamless
-              return Stack(
-                children: [
-                  Container(
-                    decoration: const BoxDecoration(
-                      gradient: AppColors.splashGradient,
-                    ),
-                  ),
-                  ClipPath(
-                    clipper: BottomCircularRevealClipper(progress: curved.value),
-                    child: child,
-                  ),
-                ],
-              );
-            },
-          ),
-        );
-      }
-    });
+    _bootstrapSession();
   }
 
-  @override
-  void dispose() {
-    _navigationTimer?.cancel();
-    super.dispose();
+  Future<void> _bootstrapSession() async {
+    final results = await Future.wait<bool>([
+      ApiService.instance.restoreSessionOnStartup(),
+      Future<bool>.delayed(const Duration(milliseconds: 1700), () => true),
+    ]);
+
+    if (!mounted) return;
+    final hasValidSession = results[0];
+    final targetPage = hasValidSession ? const MainLayout() : const LoginPage();
+
+    Navigator.of(context).pushReplacement(
+      PageRouteBuilder(
+        transitionDuration: const Duration(milliseconds: 850),
+        pageBuilder: (context, animation, secondaryAnimation) => targetPage,
+        transitionsBuilder: (context, animation, secondaryAnimation, child) {
+          final curved = CurvedAnimation(
+            parent: animation,
+            curve: Curves.easeInOutCubic,
+          );
+          return Stack(
+            children: [
+              Container(
+                decoration: const BoxDecoration(
+                  gradient: AppColors.splashGradient,
+                ),
+              ),
+              ClipPath(
+                clipper: BottomCircularRevealClipper(progress: curved.value),
+                child: child,
+              ),
+            ],
+          );
+        },
+      ),
+    );
   }
 
   @override
@@ -67,17 +67,16 @@ class _SplashScreenState extends State<SplashScreen> {
       body: Stack(
         alignment: Alignment.center,
         children: [
-          // Clean Dark Purple Background with Smooth Bright Purple & Lemon Green Gradient
           Container(
             width: double.infinity,
             height: double.infinity,
             decoration: const BoxDecoration(
               gradient: LinearGradient(
                 colors: [
-                  Color(0xFF1A0736), // Ungu gelap utama
-                  Color(0xFF2E1065), // Ungu gelap
-                  Color(0xFF6D28D9), // Gradasi ungu terang
-                  Color(0xFF4D7C0F), // Variasi halus hijau lemon
+                  Color(0xFF1A0736),
+                  Color(0xFF2E1065),
+                  Color(0xFF6D28D9),
+                  Color(0xFF4D7C0F),
                 ],
                 stops: [0.0, 0.45, 0.80, 1.0],
                 begin: Alignment.topLeft,
@@ -85,13 +84,10 @@ class _SplashScreenState extends State<SplashScreen> {
               ),
             ),
           ),
-
-          // Central Animated Brand Content
           Center(
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                // Logo Icon with Crisp Rotating Ring (No Haze/Glow)
                 Stack(
                   alignment: Alignment.center,
                   children: [
@@ -108,7 +104,6 @@ class _SplashScreenState extends State<SplashScreen> {
                     )
                         .animate(onPlay: (controller) => controller.repeat())
                         .rotate(duration: 6000.ms),
-
                     const Hero(
                       tag: 'brand_logo_hero',
                       child: BrandLogoIcon(size: BrandSize.xl),
@@ -123,10 +118,7 @@ class _SplashScreenState extends State<SplashScreen> {
                         ),
                   ],
                 ),
-
                 const SizedBox(height: 26),
-
-                // Brand Title "ProjectMatch AI" with Hero Animation to Top-Left of Login Screen
                 const Hero(
                   tag: 'brand_title_hero',
                   child: BrandTitle(
@@ -138,10 +130,7 @@ class _SplashScreenState extends State<SplashScreen> {
                     .animate()
                     .fadeIn(delay: 300.ms, duration: 550.ms)
                     .slideY(begin: 0.25, end: 0, curve: Curves.easeOut),
-
                 const SizedBox(height: 14),
-
-                // Tagline Badge
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
                   decoration: BoxDecoration(
@@ -178,8 +167,6 @@ class _SplashScreenState extends State<SplashScreen> {
               ],
             ),
           ),
-
-          // Bottom Loading Indicator & Subtitle
           Positioned(
             bottom: 48,
             child: Column(
@@ -191,16 +178,16 @@ class _SplashScreenState extends State<SplashScreen> {
                     strokeWidth: 2.4,
                     valueColor: AlwaysStoppedAnimation<Color>(AppColors.accentLimeGlow),
                   ),
-                ).animate().fadeIn(delay: 750.ms, duration: 450.ms),
+                ).animate().fadeIn(delay: 650.ms, duration: 400.ms),
                 const SizedBox(height: 12),
                 Text(
-                  'Powered by Neural Matching Engine',
+                  'Memeriksa sesi mahasiswa...',
                   style: GoogleFonts.plusJakartaSans(
                     fontSize: 11,
                     fontWeight: FontWeight.w500,
                     color: Colors.white70,
                   ),
-                ).animate().fadeIn(delay: 900.ms, duration: 450.ms),
+                ).animate().fadeIn(delay: 750.ms, duration: 400.ms),
               ],
             ),
           ),
