@@ -7,35 +7,6 @@ on:
     branches: [main, master, ui-redesign]
 
 jobs:
-  module-8-vite-quality:
-    name: Module 8 (Vite + Biome + Strict TS)
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: ./module-8-vite
-    steps:
-      - name: Checkout Code
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20
-          cache: 'npm'
-          cache-dependency-path: './module-8-vite/package-lock.json'
-
-      - name: Install Dependencies
-        run: npm ci
-
-      - name: Biome Linter & Formatter Check
-        run: npx @biomejs/biome check ./src
-
-      - name: Strict TypeScript Verification
-        run: npx tsc -b
-
-      - name: Vite Production Build & Code Splitting
-        run: npm run build
-
   production-nextjs-quality:
     name: Production Next.js 16 (Turbopack + RSC)
     runs-on: ubuntu-latest
@@ -62,7 +33,63 @@ jobs:
       - name: ESLint Check
         run: npm run lint
 
+      - name: Unit & Integration Tests (Vitest)
+        run: npm test
+
       - name: Production Next.js Build
         run: npm run build
         env:
           DATABASE_URL: "file:./dev.db"
+
+  backend-api-quality:
+    name: FastAPI Backend (Python 3.11 + Compile & Smoke)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./backend-api
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+          cache-dependency-path: './backend-api/requirements.txt'
+
+      - name: Install Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Compile Python Modules
+        run: python -m compileall -q app tests
+
+      - name: Verify FastAPI App Initialization
+        run: python -c "from app.main import app; assert len(app.routes) > 0; print('Loaded:', app.title, len(app.routes), 'routes')"
+
+  flutter-mobile-quality:
+    name: Flutter Mobile (Analyze & Test)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./flutter-app
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          cache: true
+
+      - name: Install Dependencies
+        run: flutter pub get
+
+      - name: Flutter Static Analysis
+        run: flutter analyze --no-fatal-infos
+
+      - name: Flutter Widget & Unit Tests
+        run: flutter test
