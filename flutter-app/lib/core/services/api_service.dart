@@ -39,7 +39,7 @@ class ApiService {
   static const List<Map<String, String>> serverPresets = [
     {
       'label': 'Wi-Fi / Hotspot Laptop',
-      'url': 'http://10.111.10.23:8000',
+      'url': 'http://10.111.10.56:8000',
       'desc': 'IP Wi-Fi laptop saat satu jaringan / hotspot dengan HP',
     },
     {
@@ -82,7 +82,7 @@ class ApiService {
         defaultTargetPlatform == TargetPlatform.macOS) {
       return 'http://127.0.0.1:8000';
     }
-    return 'http://10.111.10.23:8000';
+    return 'http://10.111.10.56:8000';
   }
 
   static String _normalizeBaseUrl(String raw) {

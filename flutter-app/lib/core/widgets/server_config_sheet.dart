@@ -142,7 +142,7 @@ class _ServerConfigSheetState extends State<_ServerConfigSheet> {
                 ),
                 decoration: const InputDecoration(
                   prefixIcon: Icon(LucideIcons.link, size: 16, color: AppColors.textMuted),
-                  hintText: 'http://10.111.10.23:8000',
+                  hintText: 'http://10.111.10.56:8000',
                 ),
               ),
               const SizedBox(height: 14),
