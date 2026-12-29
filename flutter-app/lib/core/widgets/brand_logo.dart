@@ -140,11 +140,18 @@ class BrandLogoIcon extends StatelessWidget {
       height: dimension,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(borderRadius),
-        color: AppColors.bgDarkNavy,
+        color: const Color(0xFF0B57D0),
         border: Border.all(
-          color: AppColors.accentLimeGlow.withValues(alpha: 0.50),
+          color: const Color(0xFF60A5FA).withValues(alpha: 0.45),
           width: 1.4,
         ),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF0B57D0).withValues(alpha: 0.30),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(borderRadius - 1),
@@ -156,7 +163,7 @@ class BrandLogoIcon extends StatelessWidget {
           errorBuilder: (context, error, stackTrace) {
             return Icon(
               LucideIcons.sparkles,
-              color: AppColors.accentLimeGlow,
+              color: Colors.white,
               size: iconSize,
             );
           },

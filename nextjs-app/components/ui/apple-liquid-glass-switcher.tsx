@@ -105,7 +105,7 @@ export function ThemeSwitcher({
           key={option.value}
           className="switcher__option"
           onClick={() => handleChange(option.value)}
-          title={`Tema: ${option.value === 'light' ? 'Terang' : option.value === 'dark' ? 'Gelap' : 'Midnight Purple (Dim)'}`}
+          title={`Tema: ${option.value === 'light' ? 'Terang' : option.value === 'dark' ? 'Gelap' : 'Twilight Blue (Dim)'}`}
         >
           <input
             className="switcher__input"

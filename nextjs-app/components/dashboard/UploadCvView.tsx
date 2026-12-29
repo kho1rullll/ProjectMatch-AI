@@ -1,6 +1,8 @@
 'use client';
 
 import React, { useState } from 'react';
+import { FileText, CheckCircle2, Lightbulb, RefreshCw } from 'lucide-react';
+import { Github } from '@/components/icons/GithubIcon';
 
 export default function UploadCvView() {
   const [dragActive, setDragActive] = useState(false);
@@ -70,26 +72,20 @@ export default function UploadCvView() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
-          Upload CV &amp; Sinkronisasi Portofolio
+        <h1 className="text-xl sm:text-2xl font-extrabold text-[#0F172A] tracking-tight">
+          Unggah CV &amp; Sinkronisasi Portofolio
         </h1>
-        <p className="text-xs text-slate-500 mt-1">
-          Unggah resume terbaru atau tautkan GitHub untuk meningkatkan skor rekomendasi proyek.
+        <p className="text-xs text-[#64748B] mt-1">
+          Unggah resume terbaru atau tautkan GitHub untuk meningkatkan akurasi rekomendasi proyek.
         </p>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Left Column: Upload Dropzone */}
         <div className="lg:col-span-7 space-y-6">
-          {/* File Upload Box */}
-          <div className="bg-white/95 backdrop-blur-xl rounded-3xl p-6 sm:p-7 border border-slate-200/80 shadow-[0_4px_25px_rgba(15,23,42,0.04)] space-y-4">
+          <div className="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200 shadow-[0_12px_32px_-12px_rgba(11,87,208,0.08)] space-y-4">
             <div>
-              <h3 className="text-sm font-extrabold text-slate-900">
-                1. Unggah Berkas CV (PDF / DOCX)
-              </h3>
-              <p className="text-xs text-slate-500">
-                Maksimal ukuran file: 10 MB
-              </p>
+              <h3 className="text-sm font-extrabold text-[#0F172A]">1. Unggah Berkas CV (PDF / DOCX)</h3>
+              <p className="text-xs text-[#64748B]">Maksimal ukuran berkas: 10 MB</p>
             </div>
 
             <div
@@ -99,8 +95,8 @@ export default function UploadCvView() {
               onDrop={handleDrop}
               className={`border-2 border-dashed rounded-3xl p-8 text-center transition-all cursor-pointer relative ${
                 dragActive
-                  ? 'border-primary-container bg-purple-50/50'
-                  : 'border-slate-300 hover:border-purple-300 bg-slate-50/50'
+                  ? 'border-[#0B57D0] bg-[#EFF6FF]'
+                  : 'border-slate-300 hover:border-[#0B57D0]/50 bg-[#F8FAFC]'
               }`}
             >
               <input
@@ -108,32 +104,33 @@ export default function UploadCvView() {
                 accept=".pdf,.docx"
                 onChange={handleFileChange}
                 className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-                aria-label="Pilih file CV"
+                aria-label="Pilih berkas CV"
               />
 
-              <div className="space-y-2">
-                <div className="text-3xl">📄</div>
+              <div className="space-y-2.5">
+                <div className="w-12 h-12 rounded-2xl bg-[#EFF6FF] text-[#0B57D0] flex items-center justify-center mx-auto">
+                  <FileText className="w-6 h-6" />
+                </div>
                 <div>
-                  <p className="text-xs font-bold text-slate-800">
+                  <p className="text-xs font-bold text-[#0F172A]">
                     {file ? file.name : 'Klik untuk memilih berkas atau tarik ke sini'}
                   </p>
                   <p className="text-[11px] text-slate-500 mt-0.5">
-                    Format file yang didukung: PDF atau DOCX
+                    Format berkas yang didukung: PDF atau DOCX
                   </p>
                 </div>
               </div>
             </div>
 
-            {/* Progress Bar */}
             {isUploading && (
               <div className="space-y-1.5">
                 <div className="flex justify-between text-xs font-semibold text-slate-700">
                   <span>Mengekstrak informasi keahlian...</span>
-                  <span className="font-bold text-primary-container">{uploadProgress}%</span>
+                  <span className="font-bold text-[#0B57D0]">{uploadProgress}%</span>
                 </div>
-                <div className="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
                   <div
-                    className="h-full bg-primary-container transition-all duration-200 rounded-full"
+                    className="h-full bg-[#0B57D0] transition-all duration-200 rounded-full"
                     style={{ width: `${uploadProgress}%` }}
                   />
                 </div>
@@ -141,22 +138,20 @@ export default function UploadCvView() {
             )}
 
             {uploadSuccess && (
-              <div className="p-3.5 rounded-2xl bg-lime-100 border border-lime-300 text-lime-900 text-xs font-bold flex items-center gap-2">
-                <span>✅</span>
+              <div className="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
                 <span>Berkas CV berhasil dianalisis dan disimpan.</span>
               </div>
             )}
           </div>
 
-          {/* GitHub Sync */}
-          <div className="bg-white/95 backdrop-blur-xl rounded-3xl p-6 sm:p-7 border border-slate-200/80 shadow-sm space-y-3">
+          <div className="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200 shadow-[0_12px_32px_-12px_rgba(11,87,208,0.08)] space-y-3">
             <div>
-              <h3 className="text-sm font-extrabold text-slate-900">
-                2. Tautkan Akun GitHub
+              <h3 className="text-sm font-extrabold text-[#0F172A] flex items-center gap-2">
+                <Github className="w-4 h-4 text-[#0B57D0]" />
+                <span>2. Tautkan Akun GitHub</span>
               </h3>
-              <p className="text-xs text-slate-500">
-                Hubungkan repositori untuk memvalidasi portofolio kode nyata.
-              </p>
+              <p className="text-xs text-[#64748B]">Hubungkan repositori untuk memvalidasi portofolio kode nyata.</p>
             </div>
 
             <form onSubmit={handleSyncGithub} className="space-y-3">
@@ -165,43 +160,43 @@ export default function UploadCvView() {
                 value={githubUrl}
                 onChange={(e) => setGithubUrl(e.target.value)}
                 placeholder="https://github.com/username"
-                className="w-full px-4 py-3 rounded-full bg-slate-50/60 border border-slate-200 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary-container font-mono"
+                className="w-full px-4 py-3 rounded-full bg-[#F8FAFC] border border-slate-200 text-xs text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#0B57D0]/20 focus:border-[#0B57D0] font-mono"
               />
               <button
                 type="submit"
-                className="px-5 py-2.5 rounded-full text-xs font-bold text-white bg-primary-container hover:bg-primary-hover shadow-md shadow-purple-500/25 transition-all cursor-pointer"
+                className="px-6 py-2.5 rounded-full text-xs font-bold text-white bg-[#111827] hover:bg-[#1F2937] transition-all cursor-pointer inline-flex items-center gap-2"
               >
-                Sinkronkan Repositori
+                <RefreshCw className="w-3.5 h-3.5" />
+                <span>Sinkronkan Repositori</span>
               </button>
             </form>
           </div>
         </div>
 
-        {/* Right Column: Detected Skills */}
-        <div className="lg:col-span-5 bg-white/95 backdrop-blur-xl rounded-3xl p-6 sm:p-7 border border-slate-200/80 shadow-sm space-y-4">
+        <div className="lg:col-span-5 bg-white rounded-3xl p-6 sm:p-7 border border-slate-200 shadow-[0_12px_32px_-12px_rgba(11,87,208,0.08)] space-y-4">
           <div>
-            <h3 className="text-sm font-extrabold text-slate-900">
-              Keahlian yang Terdeteksi
-            </h3>
-            <p className="text-xs text-slate-500">
-              Hasil ekstraksi otomatis dari CV dan GitHub Anda:
-            </p>
+            <h3 className="text-sm font-extrabold text-[#0F172A]">Keahlian yang Terdeteksi</h3>
+            <p className="text-xs text-[#64748B]">Hasil ekstraksi otomatis dari CV dan GitHub Anda:</p>
           </div>
 
           <div className="flex flex-wrap gap-2">
             {skills.map((skill, i) => (
               <span
                 key={i}
-                className="text-xs font-bold text-slate-700 bg-slate-100 px-3.5 py-1.5 rounded-full border border-slate-200"
+                className="text-xs font-bold text-slate-700 bg-[#F8FAFC] px-3.5 py-1.5 rounded-full border border-slate-200 inline-flex items-center gap-1.5"
               >
-                ✓ {skill}
+                <CheckCircle2 className="w-3.5 h-3.5 text-[#0B57D0]" />
+                {skill}
               </span>
             ))}
           </div>
 
-          <div className="p-4 rounded-2xl bg-purple-50/70 border border-purple-200/60 text-xs text-purple-950 space-y-1">
-            <p className="font-extrabold text-primary-container">💡 Tips Peningkatan Profil:</p>
-            <p className="text-[11px] text-purple-900 leading-relaxed">
+          <div className="p-4 rounded-2xl bg-[#EFF6FF] border border-[#BFDBFE] text-xs text-slate-700 space-y-1.5">
+            <p className="font-extrabold text-[#0B57D0] flex items-center gap-1.5">
+              <Lightbulb className="w-4 h-4" />
+              <span>Tips Peningkatan Profil</span>
+            </p>
+            <p className="text-[11px] text-slate-600 leading-relaxed">
               Tambahkan detail proyek akhir atau kontribusi open-source untuk memaksimalkan peluang dipanggil wawancara oleh mitra industri.
             </p>
           </div>

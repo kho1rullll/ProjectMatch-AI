@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 84" fill="none">
+  <g transform="translate(8, 10) scale(0.5)">
+    
+  <defs>
+    <linearGradient id="g4-bg" x1="12" y1="8" x2="114" y2="122" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1D4ED8"/>
+      <stop offset="60%" stop-color="#0B57D0"/>
+      <stop offset="100%" stop-color="#073A94"/>
+    </linearGradient>
+    <linearGradient id="g4-arc" x1="36" y1="90" x2="92" y2="42" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#93C5FD"/>
+      <stop offset="100%" stop-color="#FFFFFF"/>
+    </linearGradient>
+  </defs>
+  <rect x="6" y="6" width="116" height="116" rx="30" fill="url(#g4-bg)"/>
+  <rect x="7" y="7" width="114" height="114" rx="29" stroke="white" stroke-opacity="0.22" stroke-width="2"/>
+  <!-- Left Branch (Student GitHub Repo) & Right Branch (Industry Project) Merging into M-Apex -->
+  <path d="M36 90 V58 C36 45 48 42 64 56 C80 42 92 45 92 58 V90" stroke="url(#g4-arc)" stroke-width="10.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Center Vertical Stem to Apex -->
+  <path d="M64 56 V36" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round"/>
+  <!-- Source Nodes (Left & Right Bottom) -->
+  <circle cx="36" cy="90" r="8.5" fill="#FFFFFF"/>
+  <circle cx="92" cy="90" r="8.5" fill="#7DD3FC"/>
+  <!-- Apex Glowing 4-Point AI Match Star -->
+  <path d="M64 18 C65.4 27.6 68.4 30.6 78 32 C68.4 33.4 65.4 36.4 64 46 C62.6 36.4 59.6 33.4 50 32 C59.6 30.6 62.6 27.6 64 18Z" fill="#FBBF24"/>
+
+  </g>
+  <text x="86" y="52" font-family="'Plus Jakarta Sans', 'Inter', -apple-system, sans-serif" font-size="31" font-weight="800" letter-spacing="-0.8" fill="#0F172A">Project<tspan fill="#0B57D0">Match</tspan></text>
+  <rect x="314" y="25" width="44" height="28" rx="14" fill="#0B57D0"/>
+  <text x="336" y="44" text-anchor="middle" font-family="'Plus Jakarta Sans', 'Inter', sans-serif" font-size="14" font-weight="800" letter-spacing="0.6" fill="#FFFFFF">AI</text>
+</svg>

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 84" fill="none">
+  <g transform="translate(8, 10) scale(0.5)">
+    
+  <defs>
+    <linearGradient id="g3-bg" x1="10" y1="10" x2="118" y2="118" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1E293B"/>
+      <stop offset="100%" stop-color="#0F172A"/>
+    </linearGradient>
+    <linearGradient id="g3-blue" x1="32" y1="26" x2="96" y2="88" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#60A5FA"/>
+      <stop offset="55%" stop-color="#2563EB"/>
+      <stop offset="100%" stop-color="#0B57D0"/>
+    </linearGradient>
+  </defs>
+  <rect x="6" y="6" width="116" height="116" rx="30" fill="url(#g3-bg)"/>
+  <rect x="7" y="7" width="114" height="114" rx="29" stroke="white" stroke-opacity="0.14" stroke-width="2"/>
+  <!-- Geometric Rounded P Stem & Bowl -->
+  <path d="M40 96 V40 C40 34.5 44.5 30 50 30 H66 C81.5 30 93 40.5 93 55 C93 69.5 81.5 80 66 80 H54" stroke="#FFFFFF" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Vibrant Royal Blue Match Node Inside Bowl -->
+  <circle cx="66" cy="55" r="11" fill="url(#g3-blue)"/>
+  <!-- Orbit Vector Arc Sweeping Bottom-Right -->
+  <path d="M62 96 C78 96 92 86 96 71" stroke="#38BDF8" stroke-width="8" stroke-linecap="round"/>
+  <!-- Crisp Orange AI Spark Dot -->
+  <circle cx="97" cy="31" r="6" fill="#F97316"/>
+
+  </g>
+  <text x="86" y="52" font-family="'Plus Jakarta Sans', 'Inter', -apple-system, sans-serif" font-size="31" font-weight="800" letter-spacing="-0.8" fill="#0F172A">Project<tspan fill="#0B57D0">Match</tspan></text>
+  <rect x="314" y="25" width="44" height="28" rx="14" fill="#0B57D0"/>
+  <text x="336" y="44" text-anchor="middle" font-family="'Plus Jakarta Sans', 'Inter', sans-serif" font-size="14" font-weight="800" letter-spacing="0.6" fill="#FFFFFF">AI</text>
+</svg>

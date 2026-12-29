@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useMemo } from 'react';
+import { Search } from 'lucide-react';
 import ProjectFilterBar from '@/components/ProjectFilterBar';
 import MatchProjectCard from '@/components/MatchProjectCard';
 import ProjectModal from '@/components/ProjectModal';
@@ -14,7 +15,6 @@ export default function ProjectsCatalogClient() {
   const [minMatchScore, setMinMatchScore] = useState(50);
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
 
-  // TanStack Query v5 Hook (Modul 7 Server State)
   const { data: serverProjects, isLoading, isError, refetch } = useProjectsQuery();
 
   const categories = [
@@ -26,7 +26,6 @@ export default function ProjectsCatalogClient() {
     'Blockchain & Web3',
   ];
 
-  // Merge server data with fallback seed data
   const combinedProjects: ProjectItem[] = useMemo(() => {
     if (!serverProjects || serverProjects.length === 0) {
       return ALL_PROJECTS;
@@ -63,7 +62,6 @@ export default function ProjectsCatalogClient() {
       };
     });
 
-    // Ensure all seed projects are also included if not already present
     ALL_PROJECTS.forEach((seed) => {
       if (!list.some((item) => item.id === seed.id)) {
         list.push(seed);
@@ -73,7 +71,6 @@ export default function ProjectsCatalogClient() {
     return list;
   }, [serverProjects]);
 
-  // Filter logic (Modul 5 SKPL-F-06)
   const filteredProjects = useMemo(() => {
     return combinedProjects.filter((proj) => {
       if (selectedCategory !== 'Semua Kategori' && proj.category !== selectedCategory) {
@@ -97,19 +94,17 @@ export default function ProjectsCatalogClient() {
 
   return (
     <div className="space-y-6">
-      {/* Dynamic Status Counter Bar */}
       <div className="flex items-center justify-end gap-2">
         {isLoading && (
-          <span className="text-xs font-bold text-primary animate-pulse bg-primary-light px-3.5 py-1.5 rounded-full border border-primary/20">
-            Sinkronisasi data server...
+          <span className="text-xs font-bold text-[#0B57D0] animate-pulse bg-[#EFF6FF] px-3.5 py-1.5 rounded-full border border-[#BFDBFE]">
+            Menyinkronkan data server...
           </span>
         )}
-        <span className="text-xs font-bold text-text-heading bg-white px-4 py-2 rounded-full border border-border-light shadow-sm">
-          Ditemukan: <strong className="text-primary-container font-extrabold">{filteredProjects.length} Lowongan</strong>
+        <span className="text-xs font-bold text-[#0F172A] bg-white px-4 py-2 rounded-full border border-slate-200 shadow-2xs">
+          Ditemukan: <strong className="text-[#0B57D0] font-extrabold">{filteredProjects.length} Lowongan</strong>
         </span>
       </div>
 
-      {/* Filter Component */}
       <ProjectFilterBar
         categories={categories}
         selectedCategory={selectedCategory}
@@ -120,10 +115,9 @@ export default function ProjectsCatalogClient() {
         onMinMatchScoreChange={setMinMatchScore}
       />
 
-      {/* Async Error State (SKPL-NF-02) */}
       {isError && (
         <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-between text-xs text-amber-800">
-          <span>Menampilkan data cadangan lokal karena sinkronisasi background server tertunda.</span>
+          <span>Menampilkan data cadangan lokal karena sinkronisasi server tertunda.</span>
           <button
             type="button"
             onClick={() => refetch()}
@@ -134,7 +128,6 @@ export default function ProjectsCatalogClient() {
         </div>
       )}
 
-      {/* Project Cards Grid (SKPL-F-05) */}
       {filteredProjects.length > 0 ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {filteredProjects.map((project) => (
@@ -146,13 +139,13 @@ export default function ProjectsCatalogClient() {
           ))}
         </div>
       ) : (
-        <div className="text-center py-16 bg-white/80 backdrop-blur-md rounded-3xl border border-border-light space-y-4 p-8">
-          <div className="w-16 h-16 rounded-2xl bg-surface-container-high text-primary flex items-center justify-center text-3xl mx-auto">
-            🔍
+        <div className="text-center py-16 bg-white rounded-3xl border border-slate-200 space-y-4 p-8">
+          <div className="w-14 h-14 rounded-2xl bg-[#EFF6FF] text-[#0B57D0] flex items-center justify-center mx-auto">
+            <Search className="w-6 h-6" />
           </div>
-          <h3 className="text-lg font-bold text-text-heading">Tidak ada proyek yang cocok</h3>
-          <p className="text-xs text-text-muted max-w-md mx-auto">
-            Coba turunkan batas minimum Match Score atau ubah kata kunci pencarian.
+          <h3 className="text-lg font-extrabold text-[#0F172A]">Tidak ada proyek yang cocok</h3>
+          <p className="text-xs text-[#64748B] max-w-md mx-auto">
+            Coba turunkan batas minimum skor kecocokan atau ubah kata kunci pencarian Anda.
           </p>
           <button
             type="button"
@@ -161,14 +154,13 @@ export default function ProjectsCatalogClient() {
               setSearchQuery('');
               setMinMatchScore(50);
             }}
-            className="px-5 py-2.5 rounded-full text-xs font-bold text-white bg-primary-container hover:bg-primary-hover shadow-md shadow-purple-500/20 cursor-pointer"
+            className="px-6 py-2.5 rounded-full text-xs font-bold text-white bg-[#111827] hover:bg-[#1F2937] cursor-pointer"
           >
             Reset Seluruh Filter
           </button>
         </div>
       )}
 
-      {/* Detail Drill-Down Modal (Modul 7 activeDrillDownProjectId) */}
       {selectedProject && (
         <ProjectModal
           project={selectedProject}

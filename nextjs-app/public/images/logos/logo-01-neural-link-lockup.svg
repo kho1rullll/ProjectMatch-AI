@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 84" fill="none">
+  <g transform="translate(8, 10) scale(0.5)">
+    
+  <defs>
+    <linearGradient id="g1-bg" x1="12" y1="8" x2="116" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2563EB"/>
+      <stop offset="55%" stop-color="#0B57D0"/>
+      <stop offset="100%" stop-color="#083EA0"/>
+    </linearGradient>
+    <linearGradient id="g1-link-b" x1="54" y1="40" x2="104" y2="96" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#7DD3FC"/>
+      <stop offset="100%" stop-color="#38BDF8"/>
+    </linearGradient>
+  </defs>
+  <rect x="6" y="6" width="116" height="116" rx="30" fill="url(#g1-bg)"/>
+  <rect x="7" y="7" width="114" height="114" rx="29" stroke="white" stroke-opacity="0.22" stroke-width="2"/>
+  <!-- Left Tilted Capsule (Mahasiswa) -->
+  <rect x="27" y="42" width="46" height="28" rx="14" transform="rotate(-38 50 56)" stroke="#FFFFFF" stroke-width="9"/>
+  <!-- Right Tilted Capsule (Industri) -->
+  <rect x="55" y="58" width="46" height="28" rx="14" transform="rotate(-38 78 72)" stroke="url(#g1-link-b)" stroke-width="9"/>
+  <!-- Central 4-Point AI Spark Star at Intersection -->
+  <path d="M64 46 C65.2 57.2 68.8 60.8 80 62 C68.8 63.2 65.2 66.8 64 78 C62.8 66.8 59.2 63.2 48 62 C59.2 60.8 62.8 57.2 64 46Z" fill="#FFFFFF"/>
+  <!-- Playful Warm Orange Micro Spark Accent -->
+  <circle cx="94" cy="34" r="6" fill="#F97316"/>
+
+  </g>
+  <text x="86" y="52" font-family="'Plus Jakarta Sans', 'Inter', -apple-system, sans-serif" font-size="31" font-weight="800" letter-spacing="-0.8" fill="#0F172A">Project<tspan fill="#0B57D0">Match</tspan></text>
+  <rect x="314" y="25" width="44" height="28" rx="14" fill="#0B57D0"/>
+  <text x="336" y="44" text-anchor="middle" font-family="'Plus Jakarta Sans', 'Inter', sans-serif" font-size="14" font-weight="800" letter-spacing="0.6" fill="#FFFFFF">AI</text>
+</svg>

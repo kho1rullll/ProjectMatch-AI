@@ -7,11 +7,11 @@ export const cardVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-white border-slate-200/80 shadow-[0_10px_30px_rgba(15,23,42,0.03)] text-slate-900",
-        elevated: "bg-white/95 backdrop-blur-xl border-slate-200/80 shadow-[0_20px_50px_rgba(15,23,42,0.08)] text-slate-900",
-        interactive: "bg-white border-slate-200/80 hover:border-primary-container hover:shadow-xl hover:shadow-purple-500/10 hover:-translate-y-1 transition-all text-slate-900 cursor-pointer",
+        default: "bg-white border-slate-200 shadow-[0_12px_32px_-12px_rgba(11,87,208,0.08)] text-slate-900",
+        elevated: "bg-white/90 backdrop-blur-xl border-white/80 shadow-[0_16px_40px_-12px_rgba(11,87,208,0.12)] text-slate-900",
+        interactive: "bg-white border-slate-200 hover:border-[#93C5FD] hover:shadow-[0_16px_36px_-12px_rgba(11,87,208,0.16)] hover:-translate-y-1 transition-all text-slate-900 cursor-pointer",
         ghost: "bg-transparent border-transparent text-slate-900",
-        dark: "bg-surface-dark border-border-glass-dark text-surface-white shadow-2xl",
+        dark: "bg-[#111827] border-white/10 text-white shadow-2xl",
       },
       padding: {
         none: "p-0",
@@ -57,7 +57,7 @@ export function CardTitle({
 }: React.HTMLAttributes<HTMLHeadingElement>) {
   return (
     <h3
-      className={cn("text-lg font-semibold leading-none tracking-tight", className)}
+      className={cn("text-lg font-extrabold leading-none tracking-tight text-slate-900", className)}
       {...props}
     />
   );
@@ -69,7 +69,7 @@ export function CardDescription({
 }: React.HTMLAttributes<HTMLParagraphElement>) {
   return (
     <p
-      className={cn("text-sm text-slate-500 dark:text-slate-400", className)}
+      className={cn("text-sm text-slate-500", className)}
       {...props}
     />
   );

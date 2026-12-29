@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 84" fill="none">
+  <g transform="translate(8, 10) scale(0.5)">
+    
+  <defs>
+    <linearGradient id="g2-a" x1="16" y1="14" x2="88" y2="86" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2563EB"/>
+      <stop offset="100%" stop-color="#0B57D0"/>
+    </linearGradient>
+    <linearGradient id="g2-b" x1="50" y1="48" x2="114" y2="114" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#0284C7"/>
+    </linearGradient>
+  </defs>
+  <!-- Soft Clean Container -->
+  <rect x="6" y="6" width="116" height="116" rx="30" fill="#EFF6FF"/>
+  <rect x="7" y="7" width="114" height="114" rx="29" stroke="#BFDBFE" stroke-width="2"/>
+  <!-- Top-Left Rounded Tile (Project) -->
+  <rect x="22" y="22" width="54" height="54" rx="18" fill="url(#g2-a)"/>
+  <!-- Bottom-Right Rounded Tile (Talent) -->
+  <rect x="52" y="52" width="54" height="54" rx="18" fill="url(#g2-b)"/>
+  <!-- Intersection Overlap Highlight -->
+  <rect x="52" y="52" width="24" height="24" rx="8" fill="#0846AD"/>
+  <!-- Crisp Negative-Space White 4-Point AI Spark -->
+  <path d="M64 42 C65.8 56.5 71.5 62.2 86 64 C71.5 65.8 65.8 71.5 64 86 C62.2 71.5 56.5 65.8 42 64 C56.5 62.2 62.2 56.5 64 42Z" fill="#FFFFFF"/>
+  <!-- Warm Orange Playful Corner Dot -->
+  <circle cx="96" cy="32" r="8.5" fill="#F97316"/>
+
+  </g>
+  <text x="86" y="52" font-family="'Plus Jakarta Sans', 'Inter', -apple-system, sans-serif" font-size="31" font-weight="800" letter-spacing="-0.8" fill="#0F172A">Project<tspan fill="#0B57D0">Match</tspan></text>
+  <rect x="314" y="25" width="44" height="28" rx="14" fill="#0B57D0"/>
+  <text x="336" y="44" text-anchor="middle" font-family="'Plus Jakarta Sans', 'Inter', sans-serif" font-size="14" font-weight="800" letter-spacing="0.6" fill="#FFFFFF">AI</text>
+</svg>

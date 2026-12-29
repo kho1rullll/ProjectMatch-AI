@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import type { MitraApplication } from '@/services/mitraApi';
+import { Users, Search, CheckCircle2, XCircle, Clock } from 'lucide-react';
 
 interface MitraApplicantsViewProps {
   applications: MitraApplication[];
@@ -35,15 +36,14 @@ export default function MitraApplicantsView({
 
   return (
     <div className="space-y-6">
-      {/* Header Info & Controls */}
-      <div className="bg-white/95 backdrop-blur-xl rounded-3xl p-6 sm:p-7 border border-slate-200/80 shadow-[0_4px_25px_rgba(15,23,42,0.04)] space-y-4">
+      <div className="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200 shadow-[0_12px_32px_-12px_rgba(11,87,208,0.1)] space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h2 className="text-base sm:text-lg font-extrabold text-slate-900 flex items-center gap-2">
-              <span>👥</span>
+            <h2 className="text-base sm:text-lg font-extrabold text-[#0F172A] flex items-center gap-2">
+              <Users className="w-5 h-5 text-[#0B57D0]" />
               <span>Daftar Pelamar Masuk</span>
             </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <p className="text-xs text-[#64748B] mt-0.5">
               Evaluasi kandidat mahasiswa berdasarkan skor kecocokan AI dan tentukan keputusan penerimaan.
             </p>
           </div>
@@ -52,83 +52,54 @@ export default function MitraApplicantsView({
             <span className="text-xs font-bold px-3.5 py-1.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">
               Ditinjau: <strong>{reviewCount}</strong>
             </span>
-            <span className="text-xs font-bold px-3.5 py-1.5 rounded-full bg-lime-100 text-lime-900 border border-lime-300">
+            <span className="text-xs font-bold px-3.5 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
               Diterima: <strong>{acceptedCount}</strong>
             </span>
           </div>
         </div>
 
-        {/* Search & Status Filter */}
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-3 border-t border-slate-100">
           <div className="relative flex-1 max-w-md">
-            <span className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 text-xs">
-              🔍
-            </span>
+            <Search className="w-4 h-4 absolute left-4 top-1/2 -translate-y-1/2 text-[#0B57D0]" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Cari nama mahasiswa atau proyek..."
-              className="w-full pl-9 pr-4 py-2.5 bg-slate-50/60 border border-slate-200 rounded-full text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-primary-container transition-all"
+              className="w-full pl-11 pr-4 py-2.5 bg-[#F8FAFC] border border-slate-200 rounded-full text-xs text-[#0F172A] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0B57D0]/20 focus:border-[#0B57D0] transition-all"
             />
           </div>
 
-          <div className="flex items-center gap-1.5 bg-slate-100/80 p-1.5 rounded-full border border-slate-200/60 text-xs font-semibold overflow-x-auto">
-            <button
-              type="button"
-              onClick={() => setFilterStatus('ALL')}
-              className={`px-3.5 py-1.5 rounded-full transition-all cursor-pointer whitespace-nowrap ${
-                filterStatus === 'ALL'
-                  ? 'bg-primary-container text-white shadow-md shadow-purple-500/25 font-bold'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              Semua ({applications.length})
-            </button>
-            <button
-              type="button"
-              onClick={() => setFilterStatus('REVIEW')}
-              className={`px-3.5 py-1.5 rounded-full transition-all cursor-pointer whitespace-nowrap ${
-                filterStatus === 'REVIEW'
-                  ? 'bg-primary-container text-white shadow-md shadow-purple-500/25 font-bold'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              Ditinjau ({reviewCount})
-            </button>
-            <button
-              type="button"
-              onClick={() => setFilterStatus('ACCEPTED')}
-              className={`px-3.5 py-1.5 rounded-full transition-all cursor-pointer whitespace-nowrap ${
-                filterStatus === 'ACCEPTED'
-                  ? 'bg-primary-container text-white shadow-md shadow-purple-500/25 font-bold'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              Diterima ({acceptedCount})
-            </button>
-            <button
-              type="button"
-              onClick={() => setFilterStatus('REJECTED')}
-              className={`px-3.5 py-1.5 rounded-full transition-all cursor-pointer whitespace-nowrap ${
-                filterStatus === 'REJECTED'
-                  ? 'bg-primary-container text-white shadow-md shadow-purple-500/25 font-bold'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              Ditolak ({rejectedCount})
-            </button>
+          <div className="flex items-center gap-1.5 bg-[#F4F7FC] p-1.5 rounded-full border border-slate-200 text-xs font-semibold overflow-x-auto no-scrollbar">
+            {[
+              { id: 'ALL' as const, label: `Semua (${applications.length})` },
+              { id: 'REVIEW' as const, label: `Ditinjau (${reviewCount})` },
+              { id: 'ACCEPTED' as const, label: `Diterima (${acceptedCount})` },
+              { id: 'REJECTED' as const, label: `Ditolak (${rejectedCount})` },
+            ].map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setFilterStatus(tab.id)}
+                className={`px-3.5 py-1.5 rounded-full transition-all cursor-pointer whitespace-nowrap ${
+                  filterStatus === tab.id
+                    ? 'bg-[#0B57D0] text-white font-bold shadow-xs'
+                    : 'text-slate-600 hover:text-[#0B57D0]'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
           </div>
         </div>
       </div>
 
-      {/* Applications List */}
       <div className="space-y-4">
         {filteredApps.length === 0 ? (
-          <div className="bg-white/95 backdrop-blur-xl rounded-3xl p-12 text-center border border-slate-200 text-slate-400">
-            <div className="text-4xl mb-2">👥</div>
-            <p className="font-bold text-slate-700 text-sm">Tidak Ada Pelamar Ditemukan</p>
-            <p className="text-xs text-slate-400 mt-1">Coba sesuaikan kata kunci atau filter status lamaran.</p>
+          <div className="bg-white rounded-3xl p-12 text-center border border-slate-200 space-y-2">
+            <Users className="w-10 h-10 text-slate-300 mx-auto" />
+            <p className="font-extrabold text-[#0F172A] text-sm">Tidak Ada Pelamar Ditemukan</p>
+            <p className="text-xs text-slate-500">Coba sesuaikan kata kunci atau filter status lamaran.</p>
           </div>
         ) : (
           filteredApps.map((app) => {
@@ -136,59 +107,60 @@ export default function MitraApplicantsView({
             return (
               <div
                 key={app.id}
-                className="bg-white/95 backdrop-blur-sm rounded-3xl p-6 border border-slate-200/80 shadow-[0_4px_20px_rgba(15,23,42,0.04)] hover:shadow-xl hover:border-purple-300 hover:-translate-y-0.5 transition-all flex flex-col md:flex-row md:items-center justify-between gap-4 group"
+                className="bg-white rounded-3xl p-6 border border-slate-200 shadow-[0_10px_28px_-14px_rgba(11,87,208,0.1)] hover:border-[#93C5FD] transition-all flex flex-col md:flex-row md:items-center justify-between gap-4"
               >
-                {/* Left: Applicant Details */}
                 <div className="flex items-start sm:items-center gap-4 min-w-0">
-                  <div className="w-12 h-12 rounded-2xl bg-purple-100 text-primary-container font-black text-sm flex items-center justify-center shrink-0 border border-purple-200/60">
-                    {(app.studentName || 'RS')
-                      .split(' ')
-                      .map((n) => n[0])
-                      .join('')
-                      .slice(0, 2)
-                      .toUpperCase()}
+                  <div className="w-12 h-12 rounded-full bg-[#EFF6FF] text-[#0B57D0] font-extrabold text-sm flex items-center justify-center shrink-0 border border-[#BFDBFE]">
+                    {(app.studentName || 'RS').split(' ').map((n) => n[0]).join('').slice(0, 2).toUpperCase()}
                   </div>
 
                   <div className="min-w-0 space-y-1">
                     <div className="flex items-center gap-2.5 flex-wrap">
-                      <h3 className="font-extrabold text-slate-900 text-sm group-hover:text-primary-container transition-colors">{app.studentName || 'Raden Satria'}</h3>
-                      <span className="text-[10px] font-black text-lime-900 bg-lime-100 px-3 py-0.5 rounded-full border border-lime-300">
+                      <h3 className="font-extrabold text-[#0F172A] text-sm">{app.studentName || 'Raden Satria'}</h3>
+                      <span className="text-[10px] font-extrabold text-[#0B57D0] bg-[#EFF6FF] px-3 py-0.5 rounded-full border border-[#BFDBFE]">
                         {app.matchScore}% Match AI
                       </span>
                     </div>
 
-                    <p className="text-xs text-slate-600">
-                      Melamar Lowongan: <strong className="text-slate-900 font-bold">{app.projectTitle}</strong>
+                    <p className="text-xs text-[#64748B]">
+                      Melamar Lowongan: <strong className="text-[#0F172A] font-bold">{app.projectTitle}</strong>
                     </p>
-
-                    <div className="flex items-center gap-3 text-[11px] text-slate-400 font-medium">
-                      <span>Diajukan: {app.appliedAt}</span>
-                    </div>
+                    <p className="text-[11px] text-slate-400 font-medium">Diajukan: {app.appliedAt}</p>
                   </div>
                 </div>
 
-                {/* Right: Status Pill & Action Buttons */}
                 <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0 pt-3 md:pt-0 border-t md:border-t-0 border-slate-100">
                   <span
-                    className={`text-[11px] font-bold px-3.5 py-1.5 rounded-full uppercase tracking-wider ${
+                    className={`inline-flex items-center gap-1.5 text-[11px] font-bold px-3.5 py-1.5 rounded-full ${
                       currentStatus === 'ACCEPTED'
-                        ? 'bg-lime-100 text-lime-900 border border-lime-300 font-black'
+                        ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                         : currentStatus === 'REJECTED'
                         ? 'bg-rose-50 text-rose-700 border border-rose-200'
-                        : 'bg-amber-50 text-amber-700 border border-amber-200'
+                        : 'bg-amber-50 text-amber-800 border border-amber-200'
                     }`}
                   >
-                    {currentStatus === 'ACCEPTED' ? '✓ Diterima' : currentStatus === 'REJECTED' ? '✕ Ditolak' : '⏳ Ditinjau'}
+                    {currentStatus === 'ACCEPTED' ? (
+                      <>
+                        <CheckCircle2 className="w-3.5 h-3.5" /> Diterima
+                      </>
+                    ) : currentStatus === 'REJECTED' ? (
+                      <>
+                        <XCircle className="w-3.5 h-3.5" /> Ditolak
+                      </>
+                    ) : (
+                      <>
+                        <Clock className="w-3.5 h-3.5" /> Ditinjau
+                      </>
+                    )}
                   </span>
 
-                  {/* Quick Action Buttons */}
                   <div className="flex items-center gap-2">
                     {currentStatus !== 'ACCEPTED' && (
                       <button
                         type="button"
                         disabled={isUpdating}
                         onClick={() => onUpdateStatus(app.id, 'ACCEPTED')}
-                        className="px-4 py-2 bg-primary-container hover:bg-primary-hover text-white rounded-full text-xs font-bold transition-all shadow-md shadow-purple-500/25 cursor-pointer"
+                        className="px-4 py-2 bg-[#111827] hover:bg-[#1F2937] text-white rounded-full text-xs font-bold transition-all cursor-pointer"
                       >
                         Terima
                       </button>
@@ -210,9 +182,9 @@ export default function MitraApplicantsView({
                         type="button"
                         disabled={isUpdating}
                         onClick={() => onUpdateStatus(app.id, 'REVIEW')}
-                        className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-full text-xs font-bold transition-all cursor-pointer"
+                        className="px-4 py-2 bg-[#F8FAFC] hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-full text-xs font-bold transition-all cursor-pointer"
                       >
-                        Review
+                        Tinjau
                       </button>
                     )}
                   </div>

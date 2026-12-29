@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { Search, SlidersHorizontal } from 'lucide-react';
 
 interface ProjectFilterBarProps {
   categories: string[];
@@ -22,41 +23,28 @@ export default function ProjectFilterBar({
   onMinMatchScoreChange,
 }: ProjectFilterBarProps) {
   return (
-    <div className="bg-surface-white/95 backdrop-blur-xl rounded-3xl p-6 border border-border-light shadow-[0_10px_30px_rgba(15,23,42,0.04)] space-y-5">
-      {/* Search Input & Minimum Match Slider */}
+    <div className="bg-white/80 backdrop-blur-xl rounded-3xl p-5 sm:p-6 border border-white/90 ring-1 ring-slate-200/80 shadow-[0_12px_32px_-12px_rgba(11,87,208,0.1)] space-y-5">
       <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
-        {/* Search Bar */}
+        {/* Liquid Glass Search Input */}
         <div className="md:col-span-7 relative">
+          <Search className="w-4 h-4 absolute left-4 top-1/2 -translate-y-1/2 text-[#0B57D0]" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
-            placeholder="Cari judul proyek, kata kunci, atau nama mitra industri..."
-            className="w-full px-5 py-3.5 pl-12 rounded-full bg-surface-container-low/60 border border-border-light text-xs font-semibold text-text-heading placeholder:text-text-muted focus:outline-none focus:ring-2 focus:ring-primary-container/20 focus:border-primary-container focus:bg-white transition-all"
+            placeholder="Cari judul proyek, keahlian, atau nama mitra industri..."
+            className="w-full px-5 py-3.5 pl-11 rounded-full bg-[#F8FAFC] border border-slate-200 text-xs sm:text-sm font-medium text-[#0F172A] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0B57D0]/20 focus:border-[#0B57D0] focus:bg-white transition-all"
           />
-          <svg
-            className="w-4 h-4 absolute left-4.5 top-1/2 -translate-y-1/2 text-text-muted"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth="2"
-              d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-            />
-          </svg>
         </div>
 
-        {/* Cosine Similarity Threshold Slider */}
-        <div className="md:col-span-5 bg-primary-light/40 p-3.5 rounded-2xl border border-primary/15 space-y-2">
-          <div className="flex justify-between text-xs font-bold text-text-heading">
+        {/* Min Match Score Slider */}
+        <div className="md:col-span-5 bg-[#EFF6FF]/75 p-3.5 rounded-2xl border border-[#BFDBFE]/80 space-y-2">
+          <div className="flex justify-between text-xs font-bold text-[#0F172A]">
             <span className="flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-secondary animate-pulse" />
-              <span>Min. AI Match Score:</span>
+              <SlidersHorizontal className="w-3.5 h-3.5 text-[#0B57D0]" />
+              <span>Min. Skor Match AI</span>
             </span>
-            <span className="text-primary font-extrabold">{minMatchScore}%</span>
+            <span className="text-[#0B57D0] font-extrabold font-mono">{minMatchScore}%</span>
           </div>
           <input
             type="range"
@@ -65,14 +53,14 @@ export default function ProjectFilterBar({
             step="5"
             value={minMatchScore}
             onChange={(e) => onMinMatchScoreChange(Number(e.target.value))}
-            className="w-full accent-primary-container h-1.5 bg-surface-container-high rounded-lg cursor-pointer"
+            className="w-full accent-[#0B57D0] h-1.5 bg-white rounded-lg cursor-pointer"
           />
         </div>
       </div>
 
       {/* Category Pills */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-1 text-xs">
-        <span className="text-text-muted font-bold mr-1 shrink-0">Kategori:</span>
+      <div className="flex items-center gap-2 overflow-x-auto pb-1 text-xs no-scrollbar">
+        <span className="text-slate-500 font-bold mr-1 shrink-0">Kategori:</span>
         {categories.map((cat) => (
           <button
             key={cat}
@@ -80,8 +68,8 @@ export default function ProjectFilterBar({
             onClick={() => onSelectCategory(cat)}
             className={`px-4 py-2 rounded-full font-bold whitespace-nowrap transition-all cursor-pointer ${
               selectedCategory === cat
-                ? 'bg-primary-container text-white shadow-md shadow-purple-500/20'
-                : 'bg-surface-container-low text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
+                ? 'bg-[#0B57D0] text-white shadow-xs'
+                : 'bg-[#F8FAFC] text-slate-600 border border-slate-200 hover:border-[#93C5FD] hover:text-[#0B57D0]'
             }`}
           >
             {cat}

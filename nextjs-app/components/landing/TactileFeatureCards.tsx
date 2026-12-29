@@ -2,56 +2,61 @@
 
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { LiquidGlass } from '@/components/ui/apple-tahoe-liquid-glass-button';
+import {
+  FileCode2,
+  Cpu,
+  ShieldCheck,
+  Users,
+  ChevronDown,
+  ChevronUp,
+  CheckCircle2,
+} from 'lucide-react';
 import { type Theme } from '@/components/ui/apple-liquid-glass-switcher';
 
 interface FeatureCardData {
   id: string;
-  icon: string;
-  iconGradient: string;
+  icon: React.ReactNode;
+  iconBg: string;
   title: string;
   subtitle: string;
-  tagline: string;
   badge: string;
-  accent: 'purple' | 'lime' | 'indigo' | 'amber';
-  previewComponent: (theme: Theme) => React.ReactNode;
+  previewComponent: (isLight: boolean) => React.ReactNode;
 }
 
 const CARDS_DATA: FeatureCardData[] = [
   {
     id: 'card-1',
-    icon: 'document_scanner',
-    iconGradient: 'from-purple-600 to-indigo-700',
+    icon: <FileCode2 className="w-6 h-6 text-white" />,
+    iconBg: 'bg-gradient-to-br from-[#0B57D0] to-[#3B82F6]',
     title: 'Smart Resume & Repo Parser',
-    subtitle: 'Ekstraksi otomatis repositori GitHub dan dokumen CV tanpa bias kata kunci manual.',
-    tagline: 'Deep Embedding Analysis →',
-    badge: '01 • Ingestion',
-    accent: 'purple',
-    previewComponent: (theme: Theme) => (
-      <div className="space-y-2 pt-2">
+    subtitle: 'Ekstraksi otomatis repositori GitHub dan portofolio coding tanpa bias kata kunci manual.',
+    badge: '01 • Analisis Repo',
+    previewComponent: (isLight: boolean) => (
+      <div className="space-y-2.5 pt-3">
         <div className="flex items-center justify-between text-[11px] font-bold">
-          <span className={theme === 'light' ? 'text-slate-700' : 'text-slate-300'}>Parsing Progress:</span>
-          <span className="text-purple-500 font-mono">100% Selesai</span>
+          <span className={isLight ? 'text-slate-600' : 'text-slate-300'}>Progres Pemindaian:</span>
+          <span className="text-[#0B57D0] font-mono">100% Selesai</span>
         </div>
-        <div className={`w-full h-2 rounded-full overflow-hidden ${theme === 'light' ? 'bg-slate-100' : 'bg-white/10'}`}>
+        <div className={`w-full h-2 rounded-full overflow-hidden ${isLight ? 'bg-slate-100' : 'bg-white/10'}`}>
           <motion.div
             initial={{ width: 0 }}
             animate={{ width: '100%' }}
-            transition={{ duration: 0.8 }}
-            className="h-full bg-purple-600 rounded-full"
+            transition={{ duration: 0.7 }}
+            className="h-full bg-[#0B57D0] rounded-full"
           />
         </div>
-        <div className="flex flex-wrap gap-1 pt-1">
+        <div className="flex flex-wrap gap-1.5 pt-1">
           {['TypeScript 98%', 'FastAPI 94%', 'PyTorch 92%'].map((tag) => (
             <span
               key={tag}
-              className={`px-2 py-0.5 rounded-md text-[10px] font-bold border ${
-                theme === 'light'
-                  ? 'bg-purple-50 text-purple-700 border-purple-200'
-                  : 'bg-purple-950/60 text-purple-200 border-purple-400/30'
+              className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${
+                isLight
+                  ? 'bg-[#EFF6FF] text-[#0B57D0] border-[#BFDBFE]'
+                  : 'bg-blue-950/60 text-sky-300 border-blue-400/30'
               }`}
             >
-              ✓ {tag}
+              <CheckCircle2 className="w-3 h-3" />
+              {tag}
             </span>
           ))}
         </div>
@@ -60,93 +65,87 @@ const CARDS_DATA: FeatureCardData[] = [
   },
   {
     id: 'card-2',
-    icon: 'hub',
-    iconGradient: 'from-lime-500 to-emerald-600',
+    icon: <Cpu className="w-6 h-6 text-white" />,
+    iconBg: 'bg-gradient-to-br from-[#0284C7] to-[#38BDF8]',
     title: 'Vector Semantic Matching',
-    subtitle: 'Kalkulasi jarak matematis multi-vektor antara profil mahasiswa dan kualifikasi proyek.',
-    tagline: 'Cosine Distance Metric →',
+    subtitle: 'Kalkulasi jarak matematis multi-vektor antara kompetensi mahasiswa dan kebutuhan proyek.',
     badge: '02 • Match Engine',
-    accent: 'lime',
-    previewComponent: (theme: Theme) => (
-      <div className="space-y-2 pt-2">
+    previewComponent: (isLight: boolean) => (
+      <div className="space-y-2.5 pt-3">
         <div className="flex items-center justify-between text-[11px] font-bold">
-          <span className={theme === 'light' ? 'text-slate-700' : 'text-slate-300'}>Vector Distance Score:</span>
-          <span className="text-lime-500 font-mono font-bold">0.9841 / 1.0</span>
+          <span className={isLight ? 'text-slate-600' : 'text-slate-300'}>Skor Cosine Similarity:</span>
+          <span className="text-[#0B57D0] font-mono font-extrabold">0.9841 / 1.0</span>
         </div>
-        <div className={`w-full h-2 rounded-full overflow-hidden ${theme === 'light' ? 'bg-slate-100' : 'bg-white/10'}`}>
+        <div className={`w-full h-2 rounded-full overflow-hidden ${isLight ? 'bg-slate-100' : 'bg-white/10'}`}>
           <motion.div
             initial={{ width: 0 }}
             animate={{ width: '98%' }}
-            transition={{ duration: 0.8 }}
-            className="h-full bg-lime-500 rounded-full"
+            transition={{ duration: 0.7 }}
+            className="h-full bg-[#0284C7] rounded-full"
           />
         </div>
-        <p className={`text-[10px] ${theme === 'light' ? 'text-slate-500' : 'text-slate-400'}`}>
-          Kesesuaian tinggi dengan 5 dimensi keahlian teknis.
+        <p className={`text-[11px] ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>
+          Presisi tinggi pada 5 dimensi keahlian teknis mahasiswa.
         </p>
       </div>
     ),
   },
   {
     id: 'card-3',
-    icon: 'verified_user',
-    iconGradient: 'from-indigo-600 to-purple-700',
+    icon: <ShieldCheck className="w-6 h-6 text-white" />,
+    iconBg: 'bg-gradient-to-br from-[#F97316] to-[#FB923C]',
     title: 'Verified Industry Capstones',
-    subtitle: 'Lowongan proyek riil bersertifikat langsung dari tech team korporat dan lab riset kampus.',
-    tagline: 'Enterprise Grade Only →',
-    badge: '03 • Verified',
-    accent: 'indigo',
-    previewComponent: (theme: Theme) => (
-      <div className="space-y-2 pt-2">
+    subtitle: 'Proyek industri riil bersertifikat langsung dari tim teknik korporat dan laboratorium riset.',
+    badge: '03 • Terverifikasi',
+    previewComponent: (isLight: boolean) => (
+      <div className="space-y-2 pt-3">
         <div
-          className={`p-2 rounded-xl border flex items-center justify-between ${
-            theme === 'light'
-              ? 'bg-slate-50/90 border-slate-200/80'
+          className={`p-2.5 rounded-2xl border flex items-center justify-between ${
+            isLight
+              ? 'bg-[#F8FAFC] border-slate-200/80'
               : 'bg-white/5 border-white/10'
           }`}
         >
           <div className="flex items-center gap-2">
-            <span className="w-6 h-6 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold flex items-center justify-center">
-              ✓
+            <span className="w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 text-xs font-bold flex items-center justify-center">
+              <CheckCircle2 className="w-3.5 h-3.5" />
             </span>
-            <span className={`text-[11px] font-bold ${theme === 'light' ? 'text-slate-900' : 'text-white'}`}>
+            <span className={`text-[11px] font-bold ${isLight ? 'text-slate-900' : 'text-white'}`}>
               Bank Mandiri &amp; BioFarma
             </span>
           </div>
-          <span className="text-[10px] font-bold text-emerald-400">Terakreditasi</span>
+          <span className="text-[10px] font-bold text-emerald-600">Mitra Resmi</span>
         </div>
-        <p className={`text-[10px] ${theme === 'light' ? 'text-slate-500' : 'text-slate-400'}`}>
-          Didampingi mentor industri senior selama sprint.
+        <p className={`text-[11px] ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>
+          Didampingi mentor industri senior sepanjang sprint proyek.
         </p>
       </div>
     ),
   },
   {
     id: 'card-4',
-    icon: 'groups',
-    iconGradient: 'from-amber-500 to-orange-600',
+    icon: <Users className="w-6 h-6 text-white" />,
+    iconBg: 'bg-gradient-to-br from-[#111827] to-[#334155]',
     title: 'Autonomous Squad Assembly',
-    subtitle: 'Pembentukan squad seimbang (Frontend + Backend + AI Eng + UI/UX) siap bangun.',
-    tagline: 'Balanced Team Synergy →',
-    badge: '04 • Synergy',
-    accent: 'amber',
-    previewComponent: (theme: Theme) => (
-      <div className="space-y-2 pt-2">
-        <div className="grid grid-cols-4 gap-1 text-center">
+    subtitle: 'Pembentukan tim lintas disiplin (Frontend, Backend, AI, UI/UX) secara seimbang dan siap bangun.',
+    badge: '04 • Formasi Tim',
+    previewComponent: (isLight: boolean) => (
+      <div className="space-y-2 pt-3">
+        <div className="grid grid-cols-4 gap-1.5 text-center">
           {['FE', 'BE', 'AI', 'UI'].map((role) => (
             <div
               key={role}
-              className={`p-1.5 rounded-lg text-[10px] font-bold border ${
-                theme === 'light'
-                  ? 'bg-amber-50 border-amber-200 text-amber-900'
-                  : 'bg-amber-950/40 border-amber-500/30 text-amber-200'
+              className={`py-1.5 rounded-xl text-[10px] font-extrabold border ${
+                isLight
+                  ? 'bg-[#EFF6FF] border-[#BFDBFE] text-[#0B57D0]'
+                  : 'bg-blue-950/50 border-blue-400/30 text-sky-300'
               }`}
             >
-              {role}: 100%
+              {role} 100%
             </div>
           ))}
         </div>
-        <p className={`text-[10px] ${theme === 'light' ? 'text-slate-500' : 'text-slate-400'}`}>
+        <p className={`text-[11px] ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>
           Komposisi peran optimal tanpa tumpang tindih keahlian.
         </p>
       </div>
@@ -160,48 +159,69 @@ interface TactileFeatureCardsProps {
 
 export default function TactileFeatureCards({ theme = 'light' }: TactileFeatureCardsProps) {
   const [activeCardId, setActiveCardId] = useState<string | null>('card-1');
+  const isLight = theme === 'light';
 
   return (
-    <section id="ai-matching" className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24 scroll-mt-24">
-      {/* Header with Bi-directional Scroll-Driven Reveal */}
-      <motion.div
-        initial={{ opacity: 0, y: 35, scale: 0.95, filter: 'blur(6px)' }}
-        whileInView={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
-        viewport={{ once: false, amount: 0.2, margin: '-40px' }}
-        transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-        className="max-w-3xl mx-auto text-center space-y-3 mb-12"
-      >
-        <div
-          className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold border shadow-xs ${
-            theme === 'light'
-              ? 'bg-purple-50 border-purple-200 text-primary-container'
-              : theme === 'dark'
-              ? 'bg-purple-950/60 border-purple-500/30 text-purple-300'
-              : 'bg-purple-900/50 border-purple-400/40 text-purple-200'
+    <section
+      id="ai-matching"
+      className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 lg:py-24 scroll-mt-24"
+    >
+      {/* Campty-inspired Clean Header Layout: Headline on Left, Grid Below/Beside */}
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-14">
+        <motion.div
+          initial={{ opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.15 }}
+          transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+          className="max-w-xl space-y-3 relative"
+        >
+          <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#EFF6FF] border border-[#BFDBFE] text-[#0B57D0] text-xs font-bold">
+            Keunggulan Platform
+          </span>
+          <h2
+            className={`text-3xl sm:text-4xl font-extrabold tracking-tight leading-tight font-display ${
+              isLight ? 'text-[#0F172A]' : 'text-white'
+            }`}
+          >
+            Cara Cerdas Menemukan{' '}
+            <span className="relative inline-block">
+              Proyek Terbaikmu!
+              <svg
+                className="absolute -bottom-1.5 left-0 w-full h-2.5 text-[#0B57D0]"
+                viewBox="0 0 180 10"
+                fill="none"
+                preserveAspectRatio="none"
+                aria-hidden="true"
+              >
+                <motion.path
+                  d="M2 7 C55 2, 125 2, 178 7"
+                  stroke="currentColor"
+                  strokeWidth="2.8"
+                  strokeLinecap="round"
+                  initial={{ pathLength: 0 }}
+                  whileInView={{ pathLength: 1 }}
+                  viewport={{ once: true, amount: 0.2 }}
+                  transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
+                />
+              </svg>
+            </span>
+          </h2>
+        </motion.div>
+
+        <motion.p
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.15 }}
+          transition={{ duration: 0.6, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
+          className={`text-sm sm:text-base max-w-md leading-relaxed ${
+            isLight ? 'text-[#64748B]' : 'text-slate-300'
           }`}
         >
-          <span className="w-2 h-2 rounded-full bg-accent-lime-glow animate-pulse" />
-          <span>Core Architecture &amp; Deliverables</span>
-        </div>
+          Nikmati berbagai fitur pencocokan semantik yang mempercepat perjalananmu dari repositori kampus ke proyek industri nyata.
+        </motion.p>
+      </div>
 
-        <h2
-          className={`text-3xl sm:text-4xl font-extrabold tracking-tight font-display transition-colors duration-300 ${
-            theme === 'light' ? 'text-slate-900' : theme === 'dark' ? 'text-white' : 'text-purple-50'
-          }`}
-        >
-          Built to Eliminate Friction in Tech Talent Matching
-        </h2>
-
-        <p
-          className={`text-sm sm:text-base leading-relaxed transition-colors duration-300 ${
-            theme === 'light' ? 'text-slate-600' : theme === 'dark' ? 'text-slate-300' : 'text-purple-200/80'
-          }`}
-        >
-          Gantikan job board konvensional dengan kalkulasi semantik berbasis vektor yang akurat dan transparan.
-        </p>
-      </motion.div>
-
-      {/* 4 Capsule Cards Grid with Staggered Bi-Directional Reveal */}
+      {/* 4 Clean Spacious Cards with Playful 3D-style Icons & Interactive Expand */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         {CARDS_DATA.map((card, index) => {
           const isExpanded = activeCardId === card.id;
@@ -209,113 +229,83 @@ export default function TactileFeatureCards({ theme = 'light' }: TactileFeatureC
           return (
             <motion.div
               key={card.id}
-              initial={{ opacity: 0, y: 50, scale: 0.92, filter: 'blur(6px)' }}
-              whileInView={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
-              viewport={{ once: false, amount: 0.2, margin: '-40px' }}
+              initial={{ opacity: 0, y: 28 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.15 }}
               transition={{
-                duration: 0.7,
-                delay: index * 0.12,
+                duration: 0.55,
+                delay: index * 0.08,
                 ease: [0.16, 1, 0.3, 1],
               }}
+              whileHover={{ y: -4 }}
               onClick={() => setActiveCardId(isExpanded ? null : card.id)}
-              whileHover={{ y: -8, scale: 1.01 }}
-              className="relative rounded-3xl p-[1.5px] group cursor-pointer select-none"
+              className={`rounded-3xl p-6 border transition-all duration-300 cursor-pointer select-none flex flex-col justify-between ${
+                isExpanded
+                  ? isLight
+                    ? 'bg-white border-[#0B57D0]/40 shadow-[0_18px_40px_-14px_rgba(11,87,208,0.18)] ring-1 ring-[#0B57D0]/15'
+                    : 'bg-[#12203F] border-sky-400/40 shadow-xl'
+                  : isLight
+                  ? 'bg-white border-slate-200/90 hover:border-[#93C5FD] shadow-[0_10px_28px_-14px_rgba(11,87,208,0.1)] hover:shadow-[0_16px_36px_-12px_rgba(11,87,208,0.16)]'
+                  : 'bg-[#0F172A]/90 border-white/10 hover:border-blue-400/30'
+              }`}
             >
-              {/* Animated Conic / Linear Glowing Border Sweep on Hover / Active */}
-              <div
-                className={`absolute inset-0 rounded-3xl bg-gradient-to-r from-purple-600 via-lime-400 to-purple-600 transition-opacity duration-300 blur-[2px] ${
-                  isExpanded ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
-                }`}
-              />
-
-              {/* Card Surface with Liquid Glass — semi-transparent to reveal scrolling green conduit token with frosted blur */}
-              <LiquidGlass
-                material="clear"
-                appearance={theme === 'light' ? 'light' : 'dark'}
-                refraction={20}
-                bezel={18}
-                blur={12}
-                interactive
-                tint={theme === 'dim' ? '#180d2e' : undefined}
-                className={`cursor-pointer transition-all duration-300 relative h-full rounded-3xl p-6 border group-hover:border-transparent shadow-sm group-hover:shadow-2xl flex flex-col justify-between overflow-hidden backdrop-blur-xl ${
-                  theme === 'light'
-                    ? 'border-slate-200/70 bg-white/45 text-slate-800'
-                    : theme === 'dark'
-                    ? 'border-white/10 bg-slate-900/40 text-slate-100'
-                    : 'border-purple-500/20 bg-[#160b2d]/45 text-purple-100'
-                }`}
-              >
-                <div>
-                  {/* Top: Icon + Badge */}
-                  <div className="flex items-center justify-between mb-5">
-                    <div
-                      className={`w-14 h-14 rounded-2xl bg-gradient-to-br ${card.iconGradient} flex items-center justify-center text-white shadow-md group-hover:scale-105 group-hover:rotate-3 transition-transform`}
-                    >
-                      <span className="material-symbols-outlined text-[28px]">{card.icon}</span>
-                    </div>
-
-                    <span className="font-mono text-xs font-black text-slate-400 group-hover:text-primary-container transition-colors">
-                      {card.badge}
-                    </span>
+              <div>
+                {/* Playful 3D-feel Icon Badge */}
+                <div className="flex items-center justify-between mb-6">
+                  <div
+                    className={`w-14 h-14 rounded-2xl ${card.iconBg} flex items-center justify-center shadow-[0_10px_22px_-6px_rgba(11,87,208,0.35)] ring-4 ring-slate-50`}
+                  >
+                    {card.icon}
                   </div>
 
-                  {/* Title & Subtitle */}
-                  <h3
-                    className={`text-lg font-extrabold group-hover:text-primary-container transition-colors ${
-                      theme === 'light' ? 'text-slate-900' : theme === 'dark' ? 'text-white' : 'text-purple-50'
+                  <span
+                    className={`text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full ${
+                      isLight ? 'bg-[#F8FAFC] text-slate-500 border border-slate-200/80' : 'bg-white/10 text-slate-300'
                     }`}
                   >
-                    {card.title}
-                  </h3>
-
-                  <p
-                    className={`text-xs sm:text-sm mt-2 leading-relaxed transition-colors ${
-                      theme === 'light' ? 'text-slate-600' : theme === 'dark' ? 'text-slate-300' : 'text-purple-200/80'
-                    }`}
-                  >
-                    {card.subtitle}
-                  </p>
-
-                  {/* Expandable Preview Area */}
-                  <AnimatePresence>
-                    {isExpanded && (
-                      <motion.div
-                        initial={{ opacity: 0, height: 0 }}
-                        animate={{ opacity: 1, height: 'auto' }}
-                        exit={{ opacity: 0, height: 0 }}
-                        transition={{ duration: 0.3 }}
-                        className="overflow-hidden mt-3"
-                      >
-                        {card.previewComponent(theme)}
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
+                    {card.badge}
+                  </span>
                 </div>
 
-                {/* Footer Tagline / Action */}
-                <div
-                  className={`mt-6 pt-3 border-t flex items-center justify-between transition-colors ${
-                    theme === 'light' ? 'border-slate-100' : 'border-white/10'
+                <h3
+                  className={`text-base sm:text-lg font-extrabold tracking-tight leading-snug ${
+                    isLight ? 'text-[#0F172A]' : 'text-white'
                   }`}
                 >
-                  <span
-                    className={`text-xs font-bold group-hover:translate-x-1 transition-transform ${
-                      theme === 'light' ? 'text-primary-container' : 'text-purple-400'
-                    }`}
-                  >
-                    {card.tagline}
-                  </span>
-                  <span
-                    className={`text-[11px] font-semibold transition-colors ${
-                      theme === 'light'
-                        ? 'text-slate-400 group-hover:text-slate-600'
-                        : 'text-slate-400 group-hover:text-slate-200'
-                    }`}
-                  >
-                    {isExpanded ? 'Tutup ▲' : 'Uji Rincian ▼'}
-                  </span>
-                </div>
-              </LiquidGlass>
+                  {card.title}
+                </h3>
+
+                <p
+                  className={`text-xs sm:text-sm mt-2 leading-relaxed ${
+                    isLight ? 'text-[#64748B]' : 'text-slate-300'
+                  }`}
+                >
+                  {card.subtitle}
+                </p>
+
+                <AnimatePresence initial={false}>
+                  {isExpanded && (
+                    <motion.div
+                      initial={{ opacity: 0, height: 0 }}
+                      animate={{ opacity: 1, height: 'auto' }}
+                      exit={{ opacity: 0, height: 0 }}
+                      transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+                      className="overflow-hidden mt-2"
+                    >
+                      {card.previewComponent(isLight)}
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+
+              <div
+                className={`mt-6 pt-3.5 border-t flex items-center justify-between text-xs font-bold ${
+                  isLight ? 'border-slate-100 text-[#0B57D0]' : 'border-white/10 text-sky-400'
+                }`}
+              >
+                <span>{isExpanded ? 'Sembunyikan Rincian' : 'Lihat Simulasi'}</span>
+                {isExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+              </div>
             </motion.div>
           );
         })}

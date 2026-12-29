@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="g5-bg" x1="8" y1="8" x2="120" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0B57D0"/>
+      <stop offset="100%" stop-color="#062E73"/>
+    </linearGradient>
+    <linearGradient id="g5-card1" x1="20" y1="22" x2="86" y2="96" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#DBEAFE" stop-opacity="0.82"/>
+    </linearGradient>
+    <linearGradient id="g5-card2" x1="48" y1="26" x2="108" y2="102" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.85"/>
+      <stop offset="100%" stop-color="#2563EB" stop-opacity="0.72"/>
+    </linearGradient>
+  </defs>
+  <rect x="6" y="6" width="116" height="116" rx="30" fill="url(#g5-bg)"/>
+  <rect x="7" y="7" width="114" height="114" rx="29" stroke="#60A5FA" stroke-opacity="0.4" stroke-width="2"/>
+  <!-- Soft Ambient Glow -->
+  <circle cx="88" cy="36" r="32" fill="#38BDF8" fill-opacity="0.22"/>
+  <!-- Back Tilted Translucent Glass Card -->
+  <rect x="44" y="28" width="54" height="66" rx="16" transform="rotate(14 71 61)" fill="url(#g5-card2)" stroke="#BAE6FD" stroke-opacity="0.75" stroke-width="2.5"/>
+  <!-- Front Tilted Frosted White Glass Card -->
+  <rect x="28" y="32" width="54" height="66" rx="16" transform="rotate(-11 55 65)" fill="url(#g5-card1)" stroke="#FFFFFF" stroke-width="2.5"/>
+  <!-- Center Glowing Royal Blue AI Diamond on Overlap -->
+  <path d="M64 46 C65.8 57.5 69.5 61.2 81 63 C69.5 64.8 65.8 68.5 64 80 C62.2 68.5 58.5 64.8 47 63 C58.5 61.2 62.2 57.5 64 46Z" fill="#0B57D0"/>
+</svg>

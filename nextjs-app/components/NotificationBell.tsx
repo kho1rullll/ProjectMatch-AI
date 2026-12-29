@@ -2,7 +2,8 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { api, getStoredToken } from '@/lib/api-client';
-import { Bell, CheckCheck, Sparkles, AlertCircle, X } from 'lucide-react';
+import { Bell, CheckCheck, Sparkles, Info } from 'lucide-react';
+import { useTheme } from '@/lib/theme-context';
 
 interface NotificationItem {
   id: string;
@@ -15,33 +16,32 @@ interface NotificationItem {
 }
 
 export default function NotificationBell() {
+  const { theme } = useTheme();
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const [isOpen, setIsOpen] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
-  // Ambil notifikasi dari REST API
   const fetchNotifications = async () => {
     try {
       const data = await api.notifications.getNotifications();
       setNotifications(data);
-      setUnreadCount(data.filter((n: any) => !n.is_read).length);
+      setUnreadCount(data.filter((n: NotificationItem) => !n.is_read).length);
     } catch {
-      // Mock data jika backend offline
       const mockNotifs: NotificationItem[] = [
         {
           id: 'notif-1',
           type: 'match_result',
-          title: '🎯 Rekomendasi Lowongan Baru Cocok (92%)!',
-          message: "Lowongan 'Junior AI & Python Backend Engineer' di BioInformatika Nusantara sangat cocok dengan repositori GitHub Anda.",
+          title: 'Rekomendasi Lowongan Baru Cocok (92%)',
+          message: "Lowongan 'Junior AI & Python Backend Engineer' di BioInformatika Nusantara sangat sesuai dengan repositori GitHub Anda.",
           is_read: false,
           created_at: new Date().toISOString(),
         },
         {
           id: 'notif-2',
           type: 'system',
-          title: '✅ Portofolio GitHub Berhasil Disinkronkan',
-          message: 'Sintesis kompetensi repositori GitHub Anda telah selesai diproses oleh Groq Llama 3.1.',
+          title: 'Portofolio GitHub Berhasil Disinkronkan',
+          message: 'Sintesis kompetensi repositori GitHub Anda telah selesai diproses oleh mesin AI.',
           is_read: true,
           created_at: new Date(Date.now() - 3600000).toISOString(),
         },
@@ -54,7 +54,6 @@ export default function NotificationBell() {
   useEffect(() => {
     fetchNotifications();
 
-    // Koneksi WebSocket ke backend (FR-09: WSS /ws/notifications)
     const token = getStoredToken();
     if (token) {
       try {
@@ -78,7 +77,6 @@ export default function NotificationBell() {
     }
   }, []);
 
-  // Tutup dropdown jika klik di luar
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
@@ -105,36 +103,47 @@ export default function NotificationBell() {
     }
   };
 
+  const isLight = theme === 'light';
+
   return (
     <div className="relative" ref={dropdownRef}>
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="relative p-2.5 rounded-full text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer"
+        className={`relative p-2.5 rounded-full transition-colors cursor-pointer ${
+          isLight
+            ? 'text-slate-600 hover:text-[#0B57D0] hover:bg-[#EFF6FF]'
+            : 'text-slate-300 hover:text-white hover:bg-white/10'
+        }`}
         aria-label="Notifikasi Real-time"
       >
         <Bell className="w-5 h-5" />
         {unreadCount > 0 && (
-          <span className="absolute top-1.5 right-1.5 w-4 h-4 bg-primary-container text-white text-[10px] font-black rounded-full flex items-center justify-center animate-pulse shadow-sm shadow-purple-500/50">
+          <span className="absolute top-1.5 right-1.5 w-4 h-4 bg-[#0B57D0] text-white text-[10px] font-black rounded-full flex items-center justify-center shadow-sm">
             {unreadCount}
           </span>
         )}
       </button>
 
-      {/* Dropdown Panel */}
       {isOpen && (
-        <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-white/95 backdrop-blur-xl rounded-3xl border border-slate-200/80 shadow-[0_20px_50px_rgba(15,23,42,0.12)] z-50 overflow-hidden">
-          <div className="p-4 border-b border-slate-100 flex items-center justify-between">
+        <div
+          className={`absolute right-0 mt-2.5 w-80 sm:w-96 rounded-3xl border z-50 overflow-hidden backdrop-blur-xl shadow-[0_20px_50px_rgba(11,87,208,0.14)] ${
+            isLight
+              ? 'bg-white/92 border-white/85 ring-1 ring-slate-200/80 text-slate-900'
+              : 'bg-[#0F172A]/95 border-white/15 text-white'
+          }`}
+        >
+          <div className={`p-4 border-b flex items-center justify-between ${isLight ? 'border-slate-100' : 'border-white/10'}`}>
             <div className="flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-accent-lime-glow animate-ping" />
-              <h4 className="font-bold text-sm text-slate-900">Notifikasi Real-Time</h4>
+              <span className="w-2 h-2 rounded-full bg-[#0B57D0] animate-pulse" />
+              <h4 className="font-extrabold text-sm">Notifikasi Real-Time</h4>
             </div>
-            <span className="text-[11px] font-bold text-slate-400">
-              {unreadCount} Belum Dibaca
+            <span className="text-[11px] font-bold text-[#0B57D0] bg-[#EFF6FF] px-2.5 py-0.5 rounded-full">
+              {unreadCount} Baru
             </span>
           </div>
 
-          <div className="max-h-80 overflow-y-auto divide-y divide-slate-100">
+          <div className={`max-h-80 overflow-y-auto divide-y ${isLight ? 'divide-slate-100' : 'divide-white/10'}`}>
             {notifications.length === 0 ? (
               <div className="p-6 text-center text-xs text-slate-400">
                 Belum ada notifikasi yang masuk.
@@ -144,21 +153,27 @@ export default function NotificationBell() {
                 <div
                   key={n.id}
                   className={`p-4 text-xs transition-colors flex items-start justify-between gap-3 ${
-                    n.is_read ? 'bg-white opacity-75' : 'bg-purple-50/70 border-l-2 border-primary-container'
+                    n.is_read
+                      ? isLight
+                        ? 'bg-white/60 opacity-80'
+                        : 'bg-transparent opacity-75'
+                      : isLight
+                      ? 'bg-[#EFF6FF]/75 border-l-2 border-[#0B57D0]'
+                      : 'bg-[#0B57D0]/15 border-l-2 border-[#38BDF8]'
                   }`}
                 >
                   <div className="space-y-1 flex-1">
                     <div className="flex items-center gap-1.5">
                       {n.type === 'match_result' ? (
-                        <Sparkles className="w-3.5 h-3.5 text-primary-container shrink-0" />
+                        <Sparkles className="w-3.5 h-3.5 text-[#0B57D0] shrink-0" />
                       ) : (
-                        <AlertCircle className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+                        <Info className="w-3.5 h-3.5 text-slate-500 shrink-0" />
                       )}
-                      <p className="font-bold text-slate-900">{n.title}</p>
+                      <p className="font-bold leading-snug">{n.title}</p>
                     </div>
-                    <p className="text-slate-600 leading-relaxed">{n.message}</p>
+                    <p className={`leading-relaxed ${isLight ? 'text-slate-600' : 'text-slate-300'}`}>{n.message}</p>
                     <p className="text-[10px] text-slate-400 font-mono">
-                      {new Date(n.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                      {new Date(n.created_at).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}
                     </p>
                   </div>
 
@@ -166,7 +181,7 @@ export default function NotificationBell() {
                     <button
                       type="button"
                       onClick={(e) => handleMarkAsRead(n.id, e)}
-                      className="p-1 rounded-full text-primary-container hover:bg-purple-100 transition-colors cursor-pointer shrink-0"
+                      className="p-1.5 rounded-full text-[#0B57D0] hover:bg-[#DBEAFE] transition-colors cursor-pointer shrink-0"
                       title="Tandai Sudah Dibaca"
                     >
                       <CheckCheck className="w-4 h-4" />

@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Plus_Jakarta_Sans } from 'next/font/google';
+import { Plus_Jakarta_Sans, Inter } from 'next/font/google';
 import './globals.css';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
@@ -12,12 +12,22 @@ const plusJakartaSans = Plus_Jakarta_Sans({
   weight: ['400', '500', '600', '700', '800'],
 });
 
+const inter = Inter({
+  subsets: ['latin'],
+  variable: '--font-ios',
+  display: 'swap',
+  weight: ['500', '600', '700'],
+});
+
 export const metadata: Metadata = {
   title: 'ProjectMatch AI — Platform Link & Match Mahasiswa dan Industri',
   description:
     'Platform inferensi kecocokan portofolio mahasiswa dan lowongan riset/industri berbasis AI Matching.',
   icons: {
-    icon: '/logo.png',
+    icon: [
+      { url: '/images/logos/logo-05-liquid-match.svg', type: 'image/svg+xml' },
+      { url: '/logo.png', type: 'image/png' },
+    ],
     shortcut: '/logo.png',
     apple: '/logo.png',
   },
@@ -29,7 +39,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="id" className={plusJakartaSans.variable} suppressHydrationWarning>
+    <html lang="id" className={`${plusJakartaSans.variable} ${inter.variable}`} suppressHydrationWarning>
       <head>
         <script
           dangerouslySetInnerHTML={{
@@ -49,7 +59,7 @@ export default function RootLayout({
         />
       </head>
       <body
-        className="min-h-screen flex flex-col antialiased text-slate-800 selection:bg-purple-600 selection:text-white relative"
+        className="min-h-screen flex flex-col antialiased bg-white text-slate-900 selection:bg-[#0B57D0] selection:text-white relative"
         suppressHydrationWarning
       >
         <Providers>

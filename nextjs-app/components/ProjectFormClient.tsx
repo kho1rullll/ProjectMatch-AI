@@ -1,9 +1,8 @@
 'use client';
 
-// components/ProjectFormClient.tsx — Client Leaf Component ("use client") (Modul 6)
-// Menangani interaktivitas event form & validasi skema Zod di browser (SKPL-F-09, SKPL-F-10)
 import React, { useState } from 'react';
 import Link from 'next/link';
+import { Building2, CheckCircle2, Eye, AlertCircle, Sparkles } from 'lucide-react';
 import { CreateProjectSchema, CreateProjectInput, AsyncState, ProjectId, toProjectId } from '@/types/project';
 import { useCreateProjectMutation } from '@/hooks/useProjects';
 import { Button } from '@/components/ui/button';
@@ -54,7 +53,6 @@ export default function ProjectFormClient({ onSuccess }: Props) {
     e.preventDefault();
     setErrors({});
 
-    // Validasi Zod (SKPL-F-10: Judul min. 8 karakter dsb)
     const result = CreateProjectSchema.safeParse(formData);
     if (!result.success) {
       const fieldErrors: Record<string, string> = {};
@@ -94,20 +92,26 @@ export default function ProjectFormClient({ onSuccess }: Props) {
     .map((s) => s.trim())
     .filter((s) => s.length > 0);
 
+  const fieldCls =
+    'w-full px-4 py-2.5 rounded-2xl bg-[#F8FAFC] border border-slate-200 text-xs text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#0B57D0]/20 focus:border-[#0B57D0] focus:bg-white transition-all';
+
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-      {/* Form Column */}
-      <div className="lg:col-span-7 bg-surface-white/95 backdrop-blur-xl rounded-3xl p-6 sm:p-8 border border-border-light shadow-[0_20px_50px_rgba(15,23,42,0.08)] space-y-6">
+      <div className="lg:col-span-7 bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-[0_12px_32px_-12px_rgba(11,87,208,0.1)] space-y-6">
         {submissionState.status === 'success' ? (
           <div className="text-center py-12 space-y-4">
-            <div className="w-16 h-16 rounded-full bg-secondary-fixed text-surface-dark flex items-center justify-center text-2xl mx-auto shadow-sm font-bold">
-              ✓
+            <div className="w-16 h-16 rounded-full bg-emerald-50 text-emerald-600 border border-emerald-200 flex items-center justify-center mx-auto">
+              <CheckCircle2 className="w-8 h-8" />
             </div>
-            <h2 className="text-xl font-headline-md font-extrabold text-text-heading">Lowongan Berhasil Disimpan ke Database!</h2>
-            <p className="text-xs text-text-body max-w-md mx-auto leading-relaxed">
-              Proyek <strong>&quot;{submissionState.data.title}&quot;</strong> (ID: <code className="bg-surface-container-high px-2 py-0.5 rounded font-mono text-primary">{submissionState.data.id}</code>) telah masuk ke database dan siap untuk pencocokan AI dengan mahasiswa.
+            <h2 className="text-xl font-extrabold text-[#0F172A]">Lowongan Berhasil Disimpan</h2>
+            <p className="text-xs text-[#64748B] max-w-md mx-auto leading-relaxed">
+              Proyek <strong>&quot;{submissionState.data.title}&quot;</strong> (ID:{' '}
+              <code className="bg-[#EFF6FF] px-2 py-0.5 rounded font-mono text-[#0B57D0]">
+                {submissionState.data.id}
+              </code>
+              ) telah masuk ke database dan siap untuk pencocokan AI dengan mahasiswa.
             </p>
-            <div className="pt-4 flex justify-center gap-3">
+            <div className="pt-4 flex justify-center gap-3 flex-wrap">
               <Button
                 type="button"
                 variant="outline"
@@ -130,13 +134,12 @@ export default function ProjectFormClient({ onSuccess }: Props) {
                     reqArchitecture: 75,
                   });
                 }}
-                className="rounded-full font-bold"
               >
                 Pasang Lowongan Lain
               </Button>
               <Link
                 href="/projects"
-                className="px-6 py-2.5 rounded-full text-xs font-bold text-white bg-primary-container hover:bg-primary-hover shadow-md shadow-purple-500/20 transition-all"
+                className="px-6 py-2.5 rounded-full text-xs font-bold text-white bg-[#111827] hover:bg-[#1F2937] transition-all"
               >
                 Lihat di Katalog Proyek
               </Link>
@@ -145,15 +148,15 @@ export default function ProjectFormClient({ onSuccess }: Props) {
         ) : (
           <form onSubmit={handleSubmit} className="space-y-5">
             {submissionState.status === 'error' && (
-              <div className="p-3 bg-red-50 border border-red-200 text-red-700 text-xs rounded-2xl font-medium">
-                ⚠️ {submissionState.errorMessage}
+              <div className="p-3.5 bg-rose-50 border border-rose-200 text-rose-700 text-xs rounded-2xl font-semibold flex items-center gap-2">
+                <AlertCircle className="w-4 h-4 shrink-0" />
+                <span>{submissionState.errorMessage}</span>
               </div>
             )}
 
-            {/* Judul Proyek */}
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-text-heading">
-                Judul Proyek / Posisi Riset <span className="text-red-500">*</span>
+              <label className="text-xs font-bold text-[#0F172A]">
+                Judul Proyek / Posisi Riset <span className="text-rose-500">*</span>
               </label>
               <input
                 type="text"
@@ -162,18 +165,15 @@ export default function ProjectFormClient({ onSuccess }: Props) {
                 placeholder="Contoh: Implementasi Transformer untuk Rekam Medis"
                 value={formData.title}
                 onChange={handleChange}
-                className={`w-full px-4 py-2.5 rounded-2xl bg-surface-container-low/60 border text-xs text-text-heading focus:outline-none focus:ring-2 focus:ring-primary-container/20 focus:border-primary-container focus:bg-white transition-all ${
-                  errors.title ? 'border-rose-400 bg-rose-50/30' : 'border-border-light'
-                }`}
+                className={`${fieldCls} ${errors.title ? 'border-rose-400 bg-rose-50/30' : ''}`}
               />
               {errors.title && <p className="text-[11px] text-rose-600 font-semibold">{errors.title}</p>}
             </div>
 
-            {/* Perusahaan / Lab & Kategori */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-text-heading">
-                  Nama Mitra / Lembaga <span className="text-red-500">*</span>
+                <label className="text-xs font-bold text-[#0F172A]">
+                  Nama Mitra / Lembaga <span className="text-rose-500">*</span>
                 </label>
                 <input
                   type="text"
@@ -182,23 +182,14 @@ export default function ProjectFormClient({ onSuccess }: Props) {
                   placeholder="Contoh: PT Riset Digital Nusantara"
                   value={formData.company}
                   onChange={handleChange}
-                  className={`w-full px-4 py-2.5 rounded-2xl bg-surface-container-low/60 border text-xs text-text-heading focus:outline-none focus:ring-2 focus:ring-primary-container/20 focus:border-primary-container focus:bg-white transition-all ${
-                    errors.company ? 'border-rose-400 bg-rose-50/30' : 'border-border-light'
-                  }`}
+                  className={`${fieldCls} ${errors.company ? 'border-rose-400 bg-rose-50/30' : ''}`}
                 />
                 {errors.company && <p className="text-[11px] text-rose-600 font-semibold">{errors.company}</p>}
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-text-heading">
-                  Bidang / Kategori Proyek
-                </label>
-                <select
-                  name="category"
-                  value={formData.category}
-                  onChange={handleChange}
-                  className="w-full px-4 py-2.5 rounded-2xl bg-surface-container-low/60 border border-border-light text-xs text-text-heading focus:outline-none focus:ring-2 focus:ring-primary-container/20 focus:border-primary-container focus:bg-white transition-all"
-                >
+                <label className="text-xs font-bold text-[#0F172A]">Bidang / Kategori Proyek</label>
+                <select name="category" value={formData.category} onChange={handleChange} className={fieldCls}>
                   <option>AI & Machine Learning</option>
                   <option>Frontend & UI/UX</option>
                   <option>Backend & Cloud</option>
@@ -208,45 +199,23 @@ export default function ProjectFormClient({ onSuccess }: Props) {
               </div>
             </div>
 
-            {/* Tipe Kerja, Durasi, Stipend */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-text-heading">Model Kerja</label>
-                <input
-                  type="text"
-                  name="workType"
-                  value={formData.workType}
-                  onChange={handleChange}
-                  className="w-full px-4 py-2.5 rounded-2xl bg-surface-container-low/60 border border-border-light text-xs text-text-heading focus:outline-none focus:ring-2 focus:ring-primary-container/20 focus:border-primary-container focus:bg-white transition-all"
-                />
+                <label className="text-xs font-bold text-[#0F172A]">Model Kerja</label>
+                <input type="text" name="workType" value={formData.workType} onChange={handleChange} className={fieldCls} />
               </div>
-
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-text-heading">Durasi</label>
-                <input
-                  type="text"
-                  name="duration"
-                  value={formData.duration}
-                  onChange={handleChange}
-                  className="w-full px-4 py-2.5 rounded-2xl bg-surface-container-low/60 border border-border-light text-xs text-text-heading focus:outline-none focus:ring-2 focus:ring-primary-container/20 focus:border-primary-container focus:bg-white transition-all"
-                />
+                <label className="text-xs font-bold text-[#0F172A]">Durasi</label>
+                <input type="text" name="duration" value={formData.duration} onChange={handleChange} className={fieldCls} />
               </div>
-
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-text-heading">Insentif / Stipend</label>
-                <input
-                  type="text"
-                  name="stipend"
-                  value={formData.stipend}
-                  onChange={handleChange}
-                  className="w-full px-4 py-2.5 rounded-2xl bg-surface-container-low/60 border border-border-light text-xs text-text-heading focus:outline-none focus:ring-2 focus:ring-primary-container/20 focus:border-primary-container focus:bg-white transition-all"
-                />
+                <label className="text-xs font-bold text-[#0F172A]">Insentif / Stipend</label>
+                <input type="text" name="stipend" value={formData.stipend} onChange={handleChange} className={fieldCls} />
               </div>
             </div>
 
-            {/* Kebutuhan Skill Tags */}
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-text-heading">
+              <label className="text-xs font-bold text-[#0F172A]">
                 Keahlian &amp; Teknologi Dibutuhkan (Pisahkan dengan koma)
               </label>
               <input
@@ -255,15 +224,14 @@ export default function ProjectFormClient({ onSuccess }: Props) {
                 value={formData.skillsRequired}
                 onChange={handleChange}
                 placeholder="Python, PyTorch, Docker, PostgreSQL"
-                className="w-full px-4 py-2.5 rounded-2xl bg-surface-container-low/60 border border-border-light text-xs text-text-heading focus:outline-none focus:ring-2 focus:ring-primary-container/20 focus:border-primary-container focus:bg-white transition-all"
+                className={fieldCls}
               />
               {errors.skillsRequired && <p className="text-[11px] text-rose-600 font-semibold">{errors.skillsRequired}</p>}
             </div>
 
-            {/* Deskripsi */}
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-text-heading">
-                Deskripsi Lengkap &amp; Deliverables <span className="text-red-500">*</span>
+              <label className="text-xs font-bold text-[#0F172A]">
+                Deskripsi Lengkap &amp; Target Luaran <span className="text-rose-500">*</span>
               </label>
               <textarea
                 name="description"
@@ -272,20 +240,17 @@ export default function ProjectFormClient({ onSuccess }: Props) {
                 placeholder="Jelaskan tujuan riset, tanggung jawab mahasiswa, dan hasil yang diharapkan..."
                 value={formData.description}
                 onChange={handleChange}
-                className={`w-full px-4 py-2.5 rounded-2xl bg-surface-container-low/60 border text-xs text-text-heading focus:outline-none focus:ring-2 focus:ring-primary-container/20 focus:border-primary-container focus:bg-white transition-all ${
-                  errors.description ? 'border-rose-400 bg-rose-50/30' : 'border-border-light'
-                }`}
+                className={`${fieldCls} ${errors.description ? 'border-rose-400 bg-rose-50/30' : ''}`}
               />
               {errors.description && <p className="text-[11px] text-rose-600 font-semibold">{errors.description}</p>}
             </div>
 
-            {/* Submit Button */}
             <Button
               type="submit"
               variant="primary"
               size="lg"
               disabled={createMutation.isPending || submissionState.status === 'loading'}
-              className="w-full py-4 rounded-full shadow-lg shadow-purple-500/25 hover:scale-[1.01] transition-all cursor-pointer flex items-center justify-center gap-2"
+              className="w-full py-3.5 rounded-full"
             >
               {createMutation.isPending || submissionState.status === 'loading' ? (
                 <>
@@ -293,47 +258,48 @@ export default function ProjectFormClient({ onSuccess }: Props) {
                   <span>Menyimpan ke Database...</span>
                 </>
               ) : (
-                'Publikasikan Lowongan Proyek & Simpan ke Database'
+                'Publikasikan Lowongan Proyek'
               )}
             </Button>
           </form>
         )}
       </div>
 
-      {/* Live Preview Column */}
+      {/* Live Preview */}
       <div className="lg:col-span-5 space-y-4">
         <div className="flex items-center justify-between">
-          <h3 className="text-xs font-bold uppercase tracking-wider text-text-muted">
-            👁️ Pratinjau Tampilan untuk Mahasiswa
+          <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 inline-flex items-center gap-1.5">
+            <Eye className="w-4 h-4 text-[#0B57D0]" />
+            <span>Pratinjau Tampilan Mahasiswa</span>
           </h3>
-          <span className="text-[10px] font-bold text-surface-dark bg-secondary-fixed/40 px-2.5 py-0.5 rounded-full border border-secondary-fixed flex items-center gap-1">
-            <span className="w-1.5 h-1.5 rounded-full bg-secondary animate-pulse" />
+          <span className="text-[10px] font-bold text-[#0B57D0] bg-[#EFF6FF] px-2.5 py-0.5 rounded-full border border-[#BFDBFE]">
             Live Preview
           </span>
         </div>
 
-        <div className="bg-surface-white/95 backdrop-blur-xl rounded-3xl p-6 sm:p-7 border border-border-light shadow-xl space-y-4">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold text-primary bg-primary-light/70 px-3 py-1 rounded-full border border-primary/20">
+        <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-[0_12px_32px_-12px_rgba(11,87,208,0.12)] space-y-4">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11px] font-bold text-[#0B57D0] bg-[#EFF6FF] px-3 py-1 rounded-full border border-[#BFDBFE]">
               {formData.category}
             </span>
-            <span className="bg-secondary-fixed/30 text-surface-dark border border-secondary-fixed px-3 py-1 rounded-full text-xs font-bold flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-secondary animate-ping" />
-              92% Semantic Match
+            <span className="bg-emerald-50 text-emerald-700 border border-emerald-200 px-3 py-1 rounded-full text-xs font-extrabold inline-flex items-center gap-1">
+              <Sparkles className="w-3.5 h-3.5" />
+              92% Match
             </span>
           </div>
 
-          <h4 className="font-bold text-base text-text-heading font-display leading-snug">
+          <h4 className="font-extrabold text-base text-[#0F172A] leading-snug">
             {formData.title || 'Judul Proyek Riset Industri'}
           </h4>
 
-          <p className="text-xs font-semibold text-text-body">
-            🏢 {formData.company || 'Nama Perusahaan / Laboratorium'}
+          <p className="text-xs font-semibold text-[#64748B] inline-flex items-center gap-1.5">
+            <Building2 className="w-3.5 h-3.5 text-[#0B57D0]" />
+            <span>{formData.company || 'Nama Perusahaan / Laboratorium'}</span>
           </p>
 
-          <p className="text-xs text-text-muted line-clamp-3 leading-relaxed">
+          <p className="text-xs text-[#64748B] line-clamp-3 leading-relaxed">
             {formData.description ||
-              'Deskripsi proyek akan tampil di sini secara real-time saat Anda mengetik di formulir samping.'}
+              'Deskripsi proyek akan tampil di sini secara langsung saat Anda mengisi formulir.'}
           </p>
 
           <div className="flex flex-wrap gap-1.5 pt-2">
@@ -341,23 +307,23 @@ export default function ProjectFormClient({ onSuccess }: Props) {
               skillsList.map((skill, idx) => (
                 <span
                   key={idx}
-                  className="text-[10px] font-semibold text-on-surface bg-surface-container-high px-2.5 py-1 rounded-full flex items-center gap-1"
+                  className="text-[11px] font-semibold text-slate-700 bg-[#F8FAFC] border border-slate-200 px-2.5 py-1 rounded-full inline-flex items-center gap-1"
                 >
-                  <span className="material-symbols-outlined text-[12px] text-secondary">check_circle</span>
+                  <CheckCircle2 className="w-3 h-3 text-[#0B57D0]" />
                   {skill}
                 </span>
               ))
             ) : (
-              <span className="text-[10px] text-text-muted">Belum ada skill yang ditambahkan</span>
+              <span className="text-[11px] text-slate-400">Belum ada keahlian yang ditambahkan</span>
             )}
           </div>
 
-          <div className="pt-4 border-t border-border-light flex items-center justify-between text-xs">
+          <div className="pt-4 border-t border-slate-100 flex items-center justify-between text-xs">
             <div>
-              <span className="text-[10px] text-text-muted block font-bold uppercase tracking-wider">Stipend</span>
-              <span className="font-extrabold text-text-heading">{formData.stipend}</span>
+              <span className="text-[10px] text-slate-400 block font-bold uppercase tracking-wider">Insentif</span>
+              <span className="font-extrabold text-[#0F172A]">{formData.stipend}</span>
             </div>
-            <span className="text-[11px] text-text-body font-medium">
+            <span className="text-[11px] text-[#64748B] font-medium">
               {formData.workType} • {formData.duration}
             </span>
           </div>

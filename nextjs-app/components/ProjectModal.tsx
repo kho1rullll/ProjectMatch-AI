@@ -1,6 +1,16 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import {
+  Building2,
+  MapPin,
+  Clock,
+  Wallet,
+  CheckCircle2,
+  Sparkles,
+  X,
+  BarChart3,
+} from 'lucide-react';
 import { ProjectItem } from '@/lib/data';
 
 interface ProjectModalProps {
@@ -24,111 +34,120 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
   if (!project) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-surface-dark/70 backdrop-blur-md animate-in fade-in duration-200">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/50 backdrop-blur-md">
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="modal-project-title"
-        className="bg-surface-white/95 backdrop-blur-xl rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 shadow-2xl border border-border-light space-y-6 relative"
+        className="bg-white/95 backdrop-blur-xl rounded-[2rem] max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 shadow-[0_24px_64px_rgba(11,87,208,0.2)] border border-white/90 ring-1 ring-slate-200/80 space-y-6 relative"
       >
-        
-        {/* Close Button */}
         <button
           type="button"
           onClick={onClose}
-          className="absolute top-5 right-5 p-2 rounded-full text-text-muted hover:text-text-heading hover:bg-surface-container-low transition-colors cursor-pointer"
+          className="absolute top-5 right-5 p-2 rounded-full text-slate-400 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer"
           aria-label="Tutup modal"
         >
-          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
-          </svg>
+          <X className="w-5 h-5" />
         </button>
 
-        {/* Modal Header */}
-        <div className="space-y-3">
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-bold text-primary bg-primary-light/70 px-3 py-1 rounded-full border border-primary/20">
+        {/* Header */}
+        <div className="space-y-3 pr-8">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-xs font-bold text-[#0B57D0] bg-[#EFF6FF] px-3 py-1 rounded-full border border-[#BFDBFE]">
               {project.category}
             </span>
-            <span className="text-xs font-bold text-surface-dark bg-secondary-fixed/40 px-3 py-1 rounded-full border border-secondary-fixed flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-secondary animate-pulse" />
-              {project.matchScore}% Match Relevansi
+            <span className="text-xs font-extrabold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200 inline-flex items-center gap-1">
+              <Sparkles className="w-3.5 h-3.5" />
+              {project.matchScore}% Relevansi AI
             </span>
           </div>
 
-          <h2 id="modal-project-title" className="text-xl sm:text-2xl font-extrabold text-text-heading font-display tracking-tight">
+          <h2 id="modal-project-title" className="text-xl sm:text-2xl font-extrabold text-[#0F172A] font-display tracking-tight">
             {project.title}
           </h2>
 
-          <div className="flex flex-wrap items-center gap-4 text-xs text-text-body font-semibold">
-            <span className="text-text-heading">🏢 {project.company}</span>
-            <span>📍 {project.workType}</span>
-            <span>⏱️ {project.duration}</span>
-            <span className="font-extrabold text-primary-container">💰 {project.stipend}</span>
+          <div className="flex flex-wrap items-center gap-4 text-xs text-[#64748B] font-semibold">
+            <span className="inline-flex items-center gap-1.5 text-[#0F172A]">
+              <Building2 className="w-3.5 h-3.5 text-[#0B57D0]" />
+              {project.company}
+            </span>
+            <span className="inline-flex items-center gap-1">
+              <MapPin className="w-3.5 h-3.5 text-slate-400" />
+              {project.workType}
+            </span>
+            <span className="inline-flex items-center gap-1">
+              <Clock className="w-3.5 h-3.5 text-slate-400" />
+              {project.duration}
+            </span>
+            <span className="inline-flex items-center gap-1 font-extrabold text-[#0B57D0]">
+              <Wallet className="w-3.5 h-3.5" />
+              {project.stipend}
+            </span>
           </div>
         </div>
 
         {/* Description */}
-        <div className="space-y-2 border-t border-border-light pt-4">
-          <h3 className="text-xs font-bold uppercase tracking-wider text-text-muted">
+        <div className="space-y-2 border-t border-slate-100 pt-4">
+          <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400">
             Deskripsi Proyek &amp; Tanggung Jawab
           </h3>
-          <p className="text-xs sm:text-sm text-text-body leading-relaxed">
+          <p className="text-xs sm:text-sm text-[#64748B] leading-relaxed">
             {project.description}
           </p>
         </div>
 
-        {/* Skill Requirements */}
-        <div className="space-y-2 border-t border-border-light pt-4">
-          <h3 className="text-xs font-bold uppercase tracking-wider text-text-muted">
+        {/* Skills */}
+        <div className="space-y-2 border-t border-slate-100 pt-4">
+          <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400">
             Kebutuhan Skill &amp; Teknologi
           </h3>
           <div className="flex flex-wrap gap-2">
             {project.skillsRequired.map((skill, idx) => (
               <span
                 key={idx}
-                className="text-xs font-semibold text-on-surface bg-surface-container-high px-3 py-1.5 rounded-full border border-border-light flex items-center gap-1.5"
+                className="text-xs font-semibold text-slate-700 bg-[#F8FAFC] px-3 py-1.5 rounded-full border border-slate-200 inline-flex items-center gap-1.5"
               >
-                <span className="material-symbols-outlined text-[14px] text-secondary">check_circle</span>
+                <CheckCircle2 className="w-3.5 h-3.5 text-[#0B57D0]" />
                 {skill}
               </span>
             ))}
           </div>
         </div>
 
-        {/* AI Skill Breakdown Analysis */}
-        <div className="space-y-3 border-t border-border-light pt-4 bg-surface-container-low/70 p-4 rounded-2xl border border-border-light">
-          <h3 className="text-xs font-bold text-text-heading flex items-center gap-1.5">
-            <span>🤖 Analisis Kecocokan AI per Dimensi</span>
+        {/* AI Breakdown */}
+        <div className="space-y-3 bg-[#F4F7FC] p-5 rounded-2xl border border-slate-200/80">
+          <h3 className="text-xs font-extrabold text-[#0F172A] flex items-center gap-2">
+            <BarChart3 className="w-4 h-4 text-[#0B57D0]" />
+            <span>Analisis Kecocokan AI per Dimensi</span>
           </h3>
-          <div className="space-y-2.5 text-xs">
+          <div className="space-y-3 text-xs">
             <div>
-              <div className="flex justify-between text-text-body mb-1 font-semibold">
-                <span>Kesesuaian AI / ML:</span>
-                <span className="font-bold text-text-heading">{project.requirementsBreakdown.aiml}%</span>
+              <div className="flex justify-between text-slate-600 mb-1.5 font-semibold">
+                <span>Kesesuaian AI / Machine Learning</span>
+                <span className="font-extrabold text-[#0B57D0]">{project.requirementsBreakdown.aiml}%</span>
               </div>
-              <div className="w-full h-1.5 bg-surface-container-high rounded-full overflow-hidden">
-                <div className="h-full bg-primary-container rounded-full" style={{ width: `${project.requirementsBreakdown.aiml}%` }} />
+              <div className="w-full h-2 bg-white rounded-full overflow-hidden">
+                <div className="h-full bg-[#0B57D0] rounded-full" style={{ width: `${project.requirementsBreakdown.aiml}%` }} />
               </div>
             </div>
             <div>
-              <div className="flex justify-between text-text-body mb-1 font-semibold">
-                <span>Kesesuaian Backend / Cloud:</span>
-                <span className="font-bold text-text-heading">{project.requirementsBreakdown.backend}%</span>
+              <div className="flex justify-between text-slate-600 mb-1.5 font-semibold">
+                <span>Kesesuaian Backend &amp; Cloud</span>
+                <span className="font-extrabold text-[#0284C7]">{project.requirementsBreakdown.backend}%</span>
               </div>
-              <div className="w-full h-1.5 bg-surface-container-high rounded-full overflow-hidden">
-                <div className="h-full bg-secondary-fixed-dim rounded-full" style={{ width: `${project.requirementsBreakdown.backend}%` }} />
+              <div className="w-full h-2 bg-white rounded-full overflow-hidden">
+                <div className="h-full bg-[#38BDF8] rounded-full" style={{ width: `${project.requirementsBreakdown.backend}%` }} />
               </div>
             </div>
           </div>
         </div>
 
-        {/* Modal Actions */}
-        <div className="flex items-center justify-end gap-3 pt-4 border-t border-border-light">
+        {/* Actions */}
+        <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
           <button
             type="button"
             onClick={onClose}
-            className="px-5 py-2.5 rounded-full text-xs font-bold text-text-body hover:bg-surface-container-low transition-colors cursor-pointer"
+            className="px-5 py-2.5 rounded-full text-xs font-bold text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer"
           >
             Tutup
           </button>
@@ -136,11 +155,11 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
             type="button"
             onClick={() => setApplied(true)}
             disabled={applied}
-            className={`px-6 py-2.5 rounded-full text-xs font-bold text-white transition-all shadow-md cursor-pointer ${
-              applied ? 'bg-secondary text-surface-white' : 'bg-primary-container hover:bg-primary-hover shadow-purple-500/25'
+            className={`px-6 py-2.5 rounded-full text-xs font-bold text-white transition-all shadow-sm cursor-pointer ${
+              applied ? 'bg-emerald-600' : 'bg-[#111827] hover:bg-[#1F2937]'
             }`}
           >
-            {applied ? '✓ Lamaran Terkirim!' : 'Kirim Portofolio Hero'}
+            {applied ? 'Lamaran Terkirim' : 'Kirim Portofolio'}
           </button>
         </div>
       </div>
