@@ -42,11 +42,11 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Selamat Datang Kembali!'), findsOneWidget);
-    expect(find.text('Login'), findsOneWidget);
-    expect(find.text('Lupa Sandi?'), findsOneWidget);
+    expect(find.text('Selamat Datang Kembali'), findsOneWidget);
+    expect(find.text('Masuk'), findsOneWidget);
+    expect(find.text('Lupa Kata Sandi?'), findsOneWidget);
 
-    await tester.tap(find.text('Lupa Sandi?'));
+    await tester.tap(find.text('Lupa Kata Sandi?'));
     await tester.pumpAndSettle();
     expect(find.text('Bantuan Lupa Kata Sandi'), findsOneWidget);
 
@@ -54,15 +54,15 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Bantuan Lupa Kata Sandi'), findsNothing);
 
-    await tester.tap(find.text('Daftar akun di sini'));
+    await tester.tap(find.text('Daftar'));
     await tester.pumpAndSettle();
     expect(find.text('Registrasi Mahasiswa'), findsOneWidget);
-    expect(find.text('Daftar Akun'), findsOneWidget);
+    expect(find.text('Daftar sebagai Mahasiswa'), findsOneWidget);
 
-    await tester.ensureVisible(find.text('Masuk di sini'));
-    await tester.tap(find.text('Masuk di sini'));
+    await tester.ensureVisible(find.text('Masuk'));
+    await tester.tap(find.text('Masuk'));
     await tester.pumpAndSettle();
-    expect(find.text('Selamat Datang Kembali!'), findsOneWidget);
+    expect(find.text('Selamat Datang Kembali'), findsOneWidget);
   });
 
   testWidgets('MainLayout renders Student Dashboard, 5D Radar, and 5 Student Nav tabs',

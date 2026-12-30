@@ -1,4 +1,3 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -79,29 +78,28 @@ class _MainLayoutState extends State<MainLayout> {
   }
 
   Widget _buildFloatingLiquidGlassNavBar() {
-    return Container(
-      height: 66,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(999),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.primaryDarkDeep.withValues(alpha: 0.24),
-            blurRadius: 24,
-            offset: const Offset(0, 10),
-          ),
-        ],
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(999),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 22, sigmaY: 22),
+    return RepaintBoundary(
+      child: Container(
+        height: 66,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(999),
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.primaryDarkDeep.withValues(alpha: 0.24),
+              blurRadius: 24,
+              offset: const Offset(0, 10),
+            ),
+          ],
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(999),
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 colors: [
-                  const Color(0xFF1E0B38).withValues(alpha: 0.86),
-                  const Color(0xFF2E1065).withValues(alpha: 0.80),
+                  const Color(0xFF1E0B38).withValues(alpha: 0.94),
+                  const Color(0xFF2E1065).withValues(alpha: 0.90),
                 ],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
@@ -109,7 +107,7 @@ class _MainLayoutState extends State<MainLayout> {
               borderRadius: BorderRadius.circular(999),
               border: Border.all(
                 color: Colors.white.withValues(alpha: 0.24),
-                width: 1.2,
+                width: 1.0,
               ),
             ),
             child: Stack(

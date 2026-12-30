@@ -99,7 +99,13 @@ class ApiService {
   String? get token => _token;
 
   Future<void> init() async {
-    _prefs = await SharedPreferences.getInstance();
+    try {
+      _prefs = await SharedPreferences.getInstance();
+    } catch (_) {
+      baseUrl.value = _defaultBaseUrl();
+      return;
+    }
+
     final savedUrl = _prefs?.getString(_baseUrlKey);
     if (savedUrl != null && savedUrl.trim().isNotEmpty) {
       baseUrl.value = _normalizeBaseUrl(savedUrl);
@@ -118,9 +124,13 @@ class ApiService {
       }
     }
 
-    final savedDark = _prefs?.getBool(_themeKey);
-    if (savedDark != null) {
-      isDarkTheme.value = savedDark;
+    // Kompatibel dengan ThemeController yang menyimpan String ('light'/'dark'/'system')
+    // maupun legacy bool pada key `pm_theme_mode` agar tidak pernah melempar TypeError.
+    final rawTheme = _prefs?.get(_themeKey);
+    if (rawTheme is bool) {
+      isDarkTheme.value = rawTheme;
+    } else if (rawTheme is String) {
+      isDarkTheme.value = rawTheme == 'dark';
     }
   }
 

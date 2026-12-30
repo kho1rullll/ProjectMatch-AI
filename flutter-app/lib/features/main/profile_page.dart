@@ -212,6 +212,12 @@ class _ProfilePageState extends State<ProfilePage> {
                                         style: GoogleFonts.plusJakartaSans(fontSize: 12),
                                       ),
                                       backgroundColor: AppColors.primarySolid,
+                                      behavior: SnackBarBehavior.floating,
+                                      margin: const EdgeInsets.only(
+                                        bottom: 96,
+                                        left: 16,
+                                        right: 16,
+                                      ),
                                     ),
                                   );
                                 } catch (e) {

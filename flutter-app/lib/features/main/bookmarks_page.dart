@@ -82,6 +82,8 @@ class _BookmarksPageState extends State<BookmarksPage> {
           SnackBar(
             content: Text(e.toString(), style: GoogleFonts.plusJakartaSans(fontSize: 12)),
             backgroundColor: AppColors.error,
+            behavior: SnackBarBehavior.floating,
+            margin: const EdgeInsets.only(bottom: 96, left: 16, right: 16),
           ),
         );
         _fetchBookmarks(silent: true);

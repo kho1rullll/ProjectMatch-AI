@@ -50,6 +50,8 @@ class _HomePageState extends State<HomePage> {
             style: GoogleFonts.plusJakartaSans(fontSize: 12, fontWeight: FontWeight.w600),
           ),
           backgroundColor: AppColors.primarySolid,
+          behavior: SnackBarBehavior.floating,
+          margin: const EdgeInsets.only(bottom: 96, left: 16, right: 16),
         ),
       );
       _loadData(silent: true);
@@ -120,6 +122,8 @@ class _HomePageState extends State<HomePage> {
           SnackBar(
             content: Text(e.toString(), style: GoogleFonts.plusJakartaSans(fontSize: 12)),
             backgroundColor: AppColors.error,
+            behavior: SnackBarBehavior.floating,
+            margin: const EdgeInsets.only(bottom: 96, left: 16, right: 16),
           ),
         );
       }

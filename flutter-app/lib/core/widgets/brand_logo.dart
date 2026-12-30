@@ -98,6 +98,94 @@ class BrandTitle extends StatelessWidget {
   }
 }
 
+/// Tag Hero resmi logo aplikasi ProjectMatch AI untuk transisi Shared Element
+/// lintas Splash -> Onboarding -> Auth -> Beranda.
+const String kAppLogoHeroTag = 'app-logo';
+
+/// Builder flight shuttle untuk [Hero] logo agar penskalaan antar layar
+/// (misal 96x96 -> 32x32) selalu mulus 60fps tanpa overflow atau kedipan.
+Widget appLogoHeroFlightShuttleBuilder(
+  BuildContext flightContext,
+  Animation<double> animation,
+  HeroFlightDirection flightDirection,
+  BuildContext fromHeroContext,
+  BuildContext toHeroContext,
+) {
+  return const RepaintBoundary(
+    child: Material(
+      type: MaterialType.transparency,
+      child: FittedBox(
+        fit: BoxFit.contain,
+        child: AppLogoMark(
+          size: 96,
+          borderRadius: 24,
+        ),
+      ),
+    ),
+  );
+}
+
+/// Mark logo resmi ProjectMatch AI sesuai desain FigCraft (wadah biru gelap
+/// membulat dengan border `#60A5FA` dan aset `assets/images/logo.png`).
+class AppLogoMark extends StatelessWidget {
+  final double size;
+  final double? borderRadius;
+  final bool showShadow;
+
+  const AppLogoMark({
+    super.key,
+    this.size = 32,
+    this.borderRadius,
+    this.showShadow = true,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final radius = borderRadius ?? (size * 0.25);
+
+    return Material(
+      type: MaterialType.transparency,
+      child: Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(radius),
+          color: const Color(0xFF0B3BC2),
+          border: Border.all(
+            color: const Color(0xFF60A5FA).withValues(alpha: 0.55),
+            width: size >= 64 ? 1.5 : 1.0,
+          ),
+          boxShadow: showShadow
+              ? [
+                  BoxShadow(
+                    color: const Color(0xFF0B2569).withValues(alpha: 0.30),
+                    blurRadius: size >= 64 ? 18 : 8,
+                    offset: Offset(0, size >= 64 ? 8 : 3),
+                  ),
+                ]
+              : null,
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular((radius - 1).clamp(0, radius)),
+          child: Image.asset(
+            'assets/images/logo.png',
+            width: size,
+            height: size,
+            fit: BoxFit.cover,
+            errorBuilder: (context, error, stackTrace) {
+              return Icon(
+                LucideIcons.sparkles,
+                color: Colors.white,
+                size: size * 0.5,
+              );
+            },
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class BrandLogoIcon extends StatelessWidget {
   final BrandSize size;
 
