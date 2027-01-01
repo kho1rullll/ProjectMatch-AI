@@ -12,15 +12,19 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   setUp(() async {
+    AppConfig.useMockMode = true;
     GoogleFonts.config.allowRuntimeFetching = false;
     SharedPreferences.setMockInitialValues({});
     await AppSessionController.instance.resetForTesting();
     await AppSessionController.instance.init();
   });
 
-  test('AppConfig.useMockMode defaults to true & AppSessionController defaults match spec',
+  test('AppConfig.useMockMode can be toggled & AppSessionController defaults match spec',
       () {
     expect(AppConfig.useMockMode, isTrue);
+    AppConfig.useMockMode = false;
+    expect(AppConfig.useMockMode, isFalse);
+    AppConfig.useMockMode = true;
     final session = AppSessionController.instance;
     expect(session.isLoggedIn, isFalse);
     expect(session.hasSeenOnboarding, isFalse);

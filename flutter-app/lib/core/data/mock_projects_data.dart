@@ -1,4 +1,7 @@
 import 'package:flutter/foundation.dart';
+import '../config/app_config.dart';
+import '../models/student_models.dart';
+import '../services/api_service.dart';
 
 /// Status tahapan milestone pada Workspace Proyek (`10`).
 enum MilestoneStatus { done, active, upcoming }
@@ -544,19 +547,29 @@ class MockProjectsController extends ChangeNotifier {
   late Set<String> _appliedIds;
   late List<String> _recentSearches;
   late List<MockActiveWorkspace> _workspaces;
+  List<MockProject> _liveProjects = const [];
+  bool _hasLoadedLive = false;
+  bool _isLoadingLive = false;
 
   void _resetInternal() {
-    _bookmarkedIds = _seedProjects
-        .where((p) => p.defaultBookmarked)
-        .map((p) => p.id)
-        .toSet();
+    _bookmarkedIds = AppConfig.useMockMode
+        ? _seedProjects
+            .where((p) => p.defaultBookmarked)
+            .map((p) => p.id)
+            .toSet()
+        : <String>{};
     _appliedIds = <String>{};
     _recentSearches = <String>[
       'Flutter AI',
-      'Lab AI UNS Madiun',
-      'FastAPI Backend',
+      'FastAPI',
+      'Next.js',
     ];
-    _workspaces = List<MockActiveWorkspace>.from(_seedWorkspaces);
+    _workspaces = AppConfig.useMockMode
+        ? List<MockActiveWorkspace>.from(_seedWorkspaces)
+        : <MockActiveWorkspace>[];
+    _liveProjects = const [];
+    _hasLoadedLive = false;
+    _isLoadingLive = false;
   }
 
   @visibleForTesting
@@ -565,11 +578,22 @@ class MockProjectsController extends ChangeNotifier {
     notifyListeners();
   }
 
-  List<MockProject> get allProjects => _seedProjects;
+  bool get isLoadingLive => _isLoadingLive;
+  bool get hasLoadedLive => _hasLoadedLive;
 
-  /// Urutan eksplorasi sesuai FigCraft `06` / `06B`:
-  /// Platform Deteksi Hoaks -> Smart Grid -> Absensi Biometrik -> Pariwisata -> lainnya.
+  List<MockProject> get _activeSource =>
+      AppConfig.useMockMode ? _seedProjects : _liveProjects;
+
+  int get exploreTotalCount =>
+      AppConfig.useMockMode ? totalAvailableExploreProjects : _liveProjects.length;
+
+  List<MockProject> get allProjects => _activeSource;
+
+  /// Urutan eksplorasi sesuai FigCraft `06` / `06B`.
   List<MockProject> get exploreProjects {
+    if (!AppConfig.useMockMode) {
+      return List<MockProject>.unmodifiable(_liveProjects);
+    }
     const orderedIds = [
       'deteksi-hoaks-ai',
       'smart-grid-monitoring',
@@ -584,17 +608,197 @@ class MockProjectsController extends ChangeNotifier {
         .toList();
   }
 
+  MockProject? get heroRecommendationOrNull {
+    final source = _activeSource;
+    if (source.isEmpty) return null;
+    return source.firstWhere(
+      (p) => p.isHeroRecommendation,
+      orElse: () => source.first,
+    );
+  }
+
   MockProject get heroRecommendation =>
-      _seedProjects.firstWhere((p) => p.isHeroRecommendation);
+      heroRecommendationOrNull ?? _seedProjects.first;
 
-  List<MockProject> get homePopularProjects =>
-      _seedProjects.where((p) => p.homePopularBadge != null).toList();
+  List<MockProject> get homePopularProjects {
+    final source = _activeSource;
+    if (!AppConfig.useMockMode) {
+      if (source.length <= 1) return const [];
+      return source.skip(1).take(4).toList();
+    }
+    return source.where((p) => p.homePopularBadge != null).toList();
+  }
 
-  List<MockProject> get aiQuickSuggestions =>
-      _seedProjects.where((p) => p.isAiQuickPick).toList();
+  List<MockProject> get aiQuickSuggestions {
+    final source = _activeSource;
+    if (!AppConfig.useMockMode) {
+      return source.take(3).toList();
+    }
+    return source.where((p) => p.isAiQuickPick).toList();
+  }
 
   List<MockProject> get bookmarkedProjects =>
-      _seedProjects.where((p) => _bookmarkedIds.contains(p.id)).toList();
+      _activeSource.where((p) => _bookmarkedIds.contains(p.id)).toList();
+
+  Future<void> loadFromBackend({bool refreshLive = false}) async {
+    if (AppConfig.useMockMode) return;
+    if (_isLoadingLive) return;
+    _isLoadingLive = true;
+    notifyListeners();
+
+    try {
+      if (refreshLive) {
+        try {
+          await ApiService.instance.refreshLiveJobs();
+        } catch (_) {}
+      }
+
+      final results = await Future.wait<dynamic>([
+        ApiService.instance
+            .getMyRecommendations()
+            .catchError((_) => <RecommendationItem>[]),
+        ApiService.instance.getJobs().catchError((_) => <JobVacancy>[]),
+        ApiService.instance
+            .getMyBookmarks()
+            .catchError((_) => <JobVacancy>[]),
+      ]);
+
+      final recs = results[0] as List<RecommendationItem>;
+      final jobs = results[1] as List<JobVacancy>;
+      final bookmarks = results[2] as List<JobVacancy>;
+
+      final recByJobId = <String, RecommendationItem>{
+        for (final r in recs) r.job.id: r,
+      };
+      final bookmarkedSet = <String>{
+        for (final b in bookmarks) b.id,
+      };
+
+      final mergedJobs = <String, JobVacancy>{};
+      for (final r in recs) {
+        mergedJobs[r.job.id] = r.job;
+      }
+      for (final j in jobs) {
+        mergedJobs.putIfAbsent(j.id, () => j);
+        if (j.isBookmarked) bookmarkedSet.add(j.id);
+      }
+
+      final mapped = <MockProject>[];
+      final jobList = mergedJobs.values.toList();
+      jobList.sort((a, b) {
+        final sa = recByJobId[a.id]?.matchPercentage ?? a.matchPercentage ?? 0;
+        final sb = recByJobId[b.id]?.matchPercentage ?? b.matchPercentage ?? 0;
+        return sb.compareTo(sa);
+      });
+
+      for (var i = 0; i < jobList.length; i++) {
+        final job = jobList[i];
+        final rec = recByJobId[job.id];
+        final score = rec?.matchPercentage ?? job.matchPercentage ?? 0;
+        final skills = job.requiredSkillTags;
+        final matched = <String>[];
+        final learnable = <String>[];
+        if (rec != null && rec.scoreBreakdown.isNotEmpty) {
+          for (final item in rec.scoreBreakdown) {
+            if (item.studentScore >= item.requiredScore) {
+              matched.add(item.skill);
+            } else {
+              learnable.add(item.skill);
+            }
+          }
+        }
+        if (matched.isEmpty && learnable.isEmpty && skills.isNotEmpty) {
+          matched.addAll(skills.take(2));
+          learnable.addAll(skills.skip(2));
+        }
+
+        final org = (job.companyOrClient != null &&
+                job.companyOrClient!.trim().isNotEmpty)
+            ? job.companyOrClient!.trim()
+            : job.platformSource.toUpperCase();
+        final matchLabel = score >= 80
+            ? 'Sangat Cocok'
+            : (score >= 60
+                ? 'Cocok Tinggi'
+                : (score >= 40 ? 'Cukup Cocok' : 'Relevan'));
+
+        mapped.add(
+          MockProject(
+            id: job.id,
+            title: job.title,
+            organization: '$org • ${job.platformSource.toUpperCase()}',
+            shortOrganization: org,
+            category: _inferCategory(job),
+            matchScore: score,
+            matchLabel: matchLabel,
+            nonGithubBadge: job.platformSource.toUpperCase(),
+            homePopularBadge: i == 1 ? 'Populer' : (i == 2 ? 'Baru' : null),
+            quotaFilled: 1,
+            quotaTotal: 5,
+            deadline: job.budgetOrSalary ?? job.jobType.toUpperCase(),
+            shortDeadline: job.budgetOrSalary ?? job.platformSource.toUpperCase(),
+            skills: skills.isNotEmpty ? skills : [job.platformSource.toUpperCase()],
+            matchedSkills: matched,
+            learnableSkills: learnable,
+            learnEstimate: 'Estimasi adaptasi ±3 hari',
+            shortSnippet: job.description,
+            fullDescription: job.description,
+            mentorName: org,
+            mentorInitials: _initialsOf(org),
+            mentorRole: '${job.platformSource.toUpperCase()} • ${job.jobType}',
+            teamInitials: const ['PM', 'AI'],
+            shareUrl: job.externalUrl,
+            isHeroRecommendation: i == 0,
+            isAiQuickPick: i < 3,
+            defaultBookmarked: bookmarkedSet.contains(job.id),
+          ),
+        );
+      }
+
+      _liveProjects = mapped;
+      _bookmarkedIds = bookmarkedSet;
+      _hasLoadedLive = true;
+    } finally {
+      _isLoadingLive = false;
+      notifyListeners();
+    }
+  }
+
+  static String _inferCategory(JobVacancy job) {
+    final text =
+        '${job.title} ${job.description} ${job.requiredSkillTags.join(' ')}'
+            .toLowerCase();
+    if (text.contains('ai') ||
+        text.contains('llm') ||
+        text.contains('ml') ||
+        text.contains('python') ||
+        text.contains('pytorch')) {
+      return 'AI/ML';
+    }
+    if (text.contains('flutter') ||
+        text.contains('android') ||
+        text.contains('ios') ||
+        text.contains('mobile')) {
+      return 'Mobile';
+    }
+    if (text.contains('iot') || text.contains('esp32')) {
+      return 'IoT';
+    }
+    return 'Web';
+  }
+
+  static String _initialsOf(String text) {
+    final parts = text
+        .trim()
+        .split(RegExp(r'\s+'))
+        .where((e) => e.isNotEmpty)
+        .toList();
+    if (parts.isEmpty) return 'PM';
+    if (parts.length == 1) {
+      return parts.first.substring(0, parts.first.length >= 2 ? 2 : 1).toUpperCase();
+    }
+    return (parts[0][0] + parts[1][0]).toUpperCase();
+  }
 
   List<MockActiveWorkspace> get activeWorkspaces =>
       List<MockActiveWorkspace>.unmodifiable(_workspaces);
@@ -605,13 +809,31 @@ class MockProjectsController extends ChangeNotifier {
 
   bool isApplied(String projectId) => _appliedIds.contains(projectId);
 
-  void toggleBookmark(String projectId) {
-    if (_bookmarkedIds.contains(projectId)) {
+  Future<void> toggleBookmark(String projectId) async {
+    final wasBookmarked = _bookmarkedIds.contains(projectId);
+    if (wasBookmarked) {
       _bookmarkedIds.remove(projectId);
     } else {
       _bookmarkedIds.add(projectId);
     }
     notifyListeners();
+
+    if (!AppConfig.useMockMode) {
+      try {
+        if (wasBookmarked) {
+          await ApiService.instance.removeBookmark(projectId);
+        } else {
+          await ApiService.instance.bookmarkJob(projectId);
+        }
+      } catch (_) {
+        if (wasBookmarked) {
+          _bookmarkedIds.add(projectId);
+        } else {
+          _bookmarkedIds.remove(projectId);
+        }
+        notifyListeners();
+      }
+    }
   }
 
   void markApplied(String projectId) {
@@ -676,7 +898,7 @@ class MockProjectsController extends ChangeNotifier {
         .where((token) => token.trim().isNotEmpty)
         .toList();
 
-    final matches = _seedProjects.where((project) {
+    final matches = _activeSource.where((project) {
       final title = project.title.toLowerCase();
       final org = project.organization.toLowerCase();
       final skills = project.skills.map((s) => s.toLowerCase()).toList();

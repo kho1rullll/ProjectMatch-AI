@@ -71,7 +71,16 @@ class _ExploreProjectsScreenState extends State<ExploreProjectsScreen>
   }
 
   Future<void> _handleRefresh() async {
-    if (!AppConfig.useMockMode) return;
+    if (!AppConfig.useMockMode) {
+      if (mounted) setState(() => _isLoading = true);
+      _refreshSpinController.repeat();
+      await MockProjectsController.instance.loadFromBackend(refreshLive: true);
+      if (!mounted) return;
+      _refreshSpinController.stop();
+      _refreshSpinController.reset();
+      setState(() => _isLoading = false);
+      return;
+    }
     _loadingTimer?.cancel();
     if (mounted) {
       setState(() => _isLoading = true);
@@ -237,7 +246,7 @@ class _ExploreProjectsScreenState extends State<ExploreProjectsScreen>
         }
 
         final displayCount = effectiveCategory == 'Semua'
-            ? MockProjectsController.totalAvailableExploreProjects
+            ? store.exploreTotalCount
             : projects.length;
 
         return Scaffold(
@@ -309,7 +318,7 @@ class _ExploreProjectsScreenState extends State<ExploreProjectsScreen>
                                     ),
                                     const SizedBox(height: 2),
                                     Text(
-                                      '${MockProjectsController.totalAvailableExploreProjects} proyek mahasiswa siap kolaborasi',
+                                      '${store.exploreTotalCount} proyek mahasiswa siap kolaborasi',
                                       style: GoogleFonts.plusJakartaSans(
                                         fontSize: 12.5,
                                         color: const Color(0xFFDBEAFE),

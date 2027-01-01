@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:projectmatch_ai/core/config/app_config.dart';
 import 'package:projectmatch_ai/core/data/mock_projects_data.dart';
 import 'package:projectmatch_ai/core/data/mock_stage4_data.dart';
 import 'package:projectmatch_ai/core/state/app_session_controller.dart';
@@ -19,6 +20,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   setUp(() async {
+    AppConfig.useMockMode = true;
     GoogleFonts.config.allowRuntimeFetching = false;
     SharedPreferences.setMockInitialValues({});
     await AppSessionController.instance.resetForTesting();

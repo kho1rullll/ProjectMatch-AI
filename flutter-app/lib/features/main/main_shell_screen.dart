@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import '../../core/config/app_config.dart';
+import '../../core/data/mock_projects_data.dart';
+import '../../core/data/mock_stage4_data.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/liquid_glass_container.dart';
 import '../community/community_screen.dart';
@@ -113,6 +116,14 @@ class _MainShellScreenState extends State<MainShellScreen>
         if (mounted) {
           _navbarEntranceController.forward();
         }
+      });
+    }
+
+    if (!AppConfig.useMockMode) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        MockStage4Controller.instance.loadFromBackend();
+        MockProjectsController.instance.loadFromBackend();
       });
     }
   }

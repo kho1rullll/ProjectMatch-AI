@@ -24,14 +24,34 @@ export default function GitHubSyncView() {
   const [usernameInput, setUsernameInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [isSyncing, setIsSyncing] = useState(false);
+  const [syncProgress, setSyncProgress] = useState<number>(0);
+  const [showProgressBar, setShowProgressBar] = useState(false);
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
-  const fetchProfile = async () => {
-    setIsLoading(true);
+  const getSyncStageLabel = (pct: number, currentStatus: string) => {
+    if (currentStatus === 'failed') return 'Sinkronisasi gagal diproses.';
+    if (pct >= 100 || currentStatus === 'done') return 'Portofolio GitHub & skor kecocokan AI selesai disintesis!';
+    if (pct >= 85) return 'Menghitung kecocokan semantik dengan lowongan aktif...';
+    if (pct >= 60) return 'Membentuk vektor kompetensi 384 dimensi...';
+    if (pct >= 30) return 'Menganalisis repositori & bahasa pemrograman dengan AI...';
+    return 'Mengambil data repositori publik dari GitHub...';
+  };
+
+  const fetchProfile = async (silent = false) => {
+    if (!silent) setIsLoading(true);
     try {
       const data = await api.profile.getMyProfile();
       setProfile(data);
       setUsernameInput(data.github_username || '');
+      if (data.processing_status === 'processing') {
+        setShowProgressBar(true);
+        setSyncProgress((prev) => (prev < 15 ? 25 : prev));
+      } else if (data.processing_status === 'done' && showProgressBar) {
+        setSyncProgress(100);
+      } else if (data.processing_status === 'failed') {
+        setShowProgressBar(false);
+      }
+      return data;
     } catch {
       const mockProfile = {
         github_username: user?.github_username || '',
@@ -76,8 +96,9 @@ export default function GitHubSyncView() {
       };
       setProfile(mockProfile);
       setUsernameInput(mockProfile.github_username);
+      return mockProfile;
     } finally {
-      setIsLoading(false);
+      if (!silent) setIsLoading(false);
     }
   };
 
@@ -85,21 +106,59 @@ export default function GitHubSyncView() {
     fetchProfile();
   }, []);
 
+  useEffect(() => {
+    const currentStatus = profile?.processing_status;
+    if (!showProgressBar && currentStatus !== 'processing') return;
+    if (currentStatus === 'done' && syncProgress >= 100) return;
+    if (currentStatus === 'failed') return;
+
+    const progressTimer = setInterval(() => {
+      setSyncProgress((prev) => {
+        if (prev >= 92) return 92;
+        const step = prev < 40 ? 12 : prev < 75 ? 8 : 4;
+        return Math.min(92, prev + step);
+      });
+    }, 900);
+
+    const pollTimer = setInterval(async () => {
+      try {
+        const fresh = await api.profile.getMyProfile();
+        setProfile(fresh);
+        if (fresh?.processing_status === 'done') {
+          setSyncProgress(100);
+          setIsSyncing(false);
+        } else if (fresh?.processing_status === 'failed') {
+          setShowProgressBar(false);
+          setIsSyncing(false);
+        }
+      } catch {
+        // Abaikan error polling sementara
+      }
+    }, 1500);
+
+    return () => {
+      clearInterval(progressTimer);
+      clearInterval(pollTimer);
+    };
+  }, [showProgressBar, profile?.processing_status, syncProgress]);
+
   const handleSync = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!usernameInput.trim()) return;
 
     setIsSyncing(true);
+    setShowProgressBar(true);
+    setSyncProgress(10);
     setMessage(null);
     try {
       const res = await api.profile.syncGitHub(usernameInput.trim());
       setMessage({ type: 'success', text: res.message || 'Sinkronisasi berhasil dipicu.' });
-      setTimeout(() => {
-        fetchProfile();
-      }, 2000);
+      setProfile((prev: any) => (prev ? { ...prev, processing_status: 'processing' } : prev));
+      setSyncProgress((prev) => Math.max(prev, 25));
     } catch (e: any) {
+      setShowProgressBar(false);
+      setSyncProgress(0);
       setMessage({ type: 'error', text: e.message || 'Gagal memicu sinkronisasi GitHub.' });
-    } finally {
       setIsSyncing(false);
     }
   };
@@ -212,27 +271,54 @@ export default function GitHubSyncView() {
           </div>
         )}
 
-        <div className="mt-6 pt-6 border-t border-slate-100 flex items-center gap-3 text-xs">
-          <span className="font-semibold text-slate-500">Status Pemrosesan AI:</span>
-          {status === 'done' && (
-            <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold">
-              <CheckCircle2 className="w-3.5 h-3.5" /> Selesai Disintesis
-            </span>
-          )}
-          {status === 'processing' && (
-            <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#EFF6FF] text-[#0B57D0] border border-[#BFDBFE] font-bold">
-              <RefreshCw className="w-3.5 h-3.5 animate-spin" /> Sedang Diproses AI
-            </span>
-          )}
-          {status === 'pending' && (
-            <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200 font-bold">
-              <Clock className="w-3.5 h-3.5" /> Menunggu Antrean
-            </span>
-          )}
-          {status === 'failed' && (
-            <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200 font-bold">
-              <AlertCircle className="w-3.5 h-3.5" /> Gagal (Coba Ulang)
-            </span>
+        <div className="mt-6 pt-6 border-t border-slate-100 space-y-4">
+          <div className="flex items-center gap-3 text-xs">
+            <span className="font-semibold text-slate-500">Status Pemrosesan AI:</span>
+            {status === 'done' && (
+              <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold">
+                <CheckCircle2 className="w-3.5 h-3.5" /> Selesai Disintesis
+              </span>
+            )}
+            {status === 'processing' && (
+              <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#EFF6FF] text-[#0B57D0] border border-[#BFDBFE] font-bold">
+                <RefreshCw className="w-3.5 h-3.5 animate-spin" /> Sedang Diproses AI
+              </span>
+            )}
+            {status === 'pending' && (
+              <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200 font-bold">
+                <Clock className="w-3.5 h-3.5" /> Menunggu Antrean
+              </span>
+            )}
+            {status === 'failed' && (
+              <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200 font-bold">
+                <AlertCircle className="w-3.5 h-3.5" /> Gagal (Coba Ulang)
+              </span>
+            )}
+          </div>
+
+          {(showProgressBar || status === 'processing') && (
+            <div className="max-w-xl pt-1 space-y-2">
+              <div className="relative pt-6">
+                {/* Label persentase bergerak tepat di atas ujung bar */}
+                <span
+                  className="absolute top-0 -translate-x-1/2 text-xs font-extrabold font-mono text-[#0B57D0] transition-all duration-500 ease-out select-none"
+                  style={{ left: `clamp(1.25rem, ${syncProgress}%, calc(100% - 1.25rem))` }}
+                >
+                  {syncProgress}%
+                </span>
+                {/* Track pill & bar bertema Royal Blue */}
+                <div className="h-4 w-full rounded-full bg-slate-200/85 overflow-hidden shadow-inner">
+                  <div
+                    className="h-full rounded-full bg-gradient-to-r from-[#0B57D0] via-[#2563EB] to-[#38BDF8] shadow-[0_2px_10px_rgba(11,87,208,0.35)] transition-all duration-500 ease-out"
+                    style={{ width: `${Math.max(8, syncProgress)}%` }}
+                  />
+                </div>
+              </div>
+              <p className="text-[11px] font-medium text-[#64748B] flex items-center gap-1.5">
+                <Sparkles className="w-3.5 h-3.5 text-[#0B57D0] shrink-0" />
+                <span>{getSyncStageLabel(syncProgress, status)}</span>
+              </p>
+            </div>
           )}
         </div>
       </div>

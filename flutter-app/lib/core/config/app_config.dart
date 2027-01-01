@@ -7,6 +7,9 @@ class AppConfig {
 
   /// Saat `true`, seluruh pemanggilan autentikasi & data melewati Backend API
   /// dan memakai data dummy persis desain FigCraft.
-  /// Saat `false`, aplikasi kembali menggunakan service backend yang sudah ada.
-  static const bool useMockMode = true;
+  /// Saat `false` (default), aplikasi terhubung ke Backend API secara live.
+  static bool useMockMode = const bool.fromEnvironment(
+    'USE_MOCK_MODE',
+    defaultValue: false,
+  );
 }

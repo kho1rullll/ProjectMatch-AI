@@ -11,7 +11,6 @@ import '../../core/state/app_session_controller.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/brand_logo.dart';
 import '../auth/auth_screen.dart';
-import '../main/main_layout.dart';
 import '../main/main_shell_screen.dart';
 import '../onboarding/onboarding_screen.dart';
 
@@ -198,9 +197,7 @@ class _SplashScreenState extends State<SplashScreen>
     await Future<void>.delayed(const Duration(milliseconds: 360));
     if (!mounted || _hasNavigated) return;
 
-    const Widget homePage = AppConfig.useMockMode
-        ? MainShellScreen(skipInitialSkeleton: true)
-        : MainLayout();
+    const Widget homePage = MainShellScreen(skipInitialSkeleton: true);
 
     _navigateReplacement(
       PageRouteBuilder<void>(

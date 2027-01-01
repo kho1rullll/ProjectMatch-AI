@@ -6,7 +6,7 @@ from app.core.config import settings
 from app.core.database import engine, Base, SessionLocal
 from app.core.security import get_password_hash
 from app.models.models import User, MahasiswaProfile, JobVacancy, Embedding, Match
-from app.routers import auth, profile, jobs, recommendations, notifications, admin, websocket
+from app.routers import auth, oauth, profile, jobs, recommendations, notifications, admin, websocket
 from app.services.job_ingestion import job_ingestion_service
 from app.services.matching_engine import matching_engine
 
@@ -74,6 +74,7 @@ app.add_middleware(
 
 # Pasang Router REST API dengan awalan /api/v1 (Sesuai Bab 9 Laporan Arsitektur Backend)
 app.include_router(auth.router, prefix=settings.API_V1_STR)
+app.include_router(oauth.router, prefix=settings.API_V1_STR)
 app.include_router(profile.router, prefix=settings.API_V1_STR)
 app.include_router(jobs.router, prefix=settings.API_V1_STR)
 app.include_router(recommendations.router, prefix=settings.API_V1_STR)

@@ -21,6 +21,35 @@ class Token(BaseModel):
     token_type: str = "bearer"
     user: Dict[str, Any]
 
+class OAuthTokenResponse(Token):
+    provider: str
+    is_new_user: bool = False
+    needs_github_link: bool = False
+
+class OAuthProviderStatus(BaseModel):
+    enabled: bool
+    provider: str
+    login_url: str
+    redirect_uri: str
+
+class OAuthProvidersResponse(BaseModel):
+    google: OAuthProviderStatus
+    github: OAuthProviderStatus
+
+class OAuthAuthorizeResponse(BaseModel):
+    provider: str
+    authorization_url: str
+    state: str
+
+class OAuthGoogleTokenRequest(BaseModel):
+    id_token: Optional[str] = Field(default=None, description="Google ID Token dari Google Sign-In SDK")
+    access_token: Optional[str] = Field(default=None, description="Google OAuth Access Token alternatif")
+
+class OAuthGitHubTokenRequest(BaseModel):
+    access_token: Optional[str] = Field(default=None, description="GitHub OAuth Access Token")
+    code: Optional[str] = Field(default=None, description="GitHub Authorization Code untuk ditukar server-side")
+    redirect_uri: Optional[str] = Field(default=None, description="Redirect URI yang dipakai saat meminta authorization code")
+
 # ==================== PROFILE SCHEMAS ====================
 class ProfileUpdate(BaseModel):
     full_name: Optional[str] = None

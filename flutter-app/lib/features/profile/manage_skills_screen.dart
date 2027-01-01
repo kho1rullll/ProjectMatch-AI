@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import '../../core/config/app_config.dart';
+import '../../core/data/mock_projects_data.dart';
 import '../../core/data/mock_stage4_data.dart';
 import '../../core/motion/app_routes.dart';
 import '../../core/state/app_session_controller.dart';
@@ -84,27 +86,47 @@ class _ManageSkillsScreenState extends State<ManageSkillsScreen> {
     await Future<void>.delayed(const Duration(milliseconds: 650));
     if (!mounted) return;
 
-    await session.syncGithubAccount(rawInput);
-    store.markGithubSyncedJustNow();
+    try {
+      await session.syncGithubAccount(rawInput);
+      if (!AppConfig.useMockMode) {
+        await Future.wait<void>([
+          MockStage4Controller.instance.loadFromBackend(),
+          MockProjectsController.instance.loadFromBackend(),
+        ]);
+      }
+      store.markGithubSyncedJustNow();
 
-    if (!mounted) return;
-    _githubController.text = session.githubUsername;
-    setState(() => _isSyncing = false);
+      if (!mounted) return;
+      _githubController.text = session.githubUsername;
+      setState(() => _isSyncing = false);
 
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(
-            'Berhasil sinkronisasi @${session.githubUsername}! Skor AI Match diperbarui.',
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(
+              'Berhasil sinkronisasi @${session.githubUsername}! Skor AI Match diperbarui.',
+            ),
+            behavior: SnackBarBehavior.floating,
+            margin: const EdgeInsets.fromLTRB(16, 0, 16, 94),
           ),
-          behavior: SnackBarBehavior.floating,
-          margin: const EdgeInsets.fromLTRB(16, 0, 16, 94),
-        ),
-      );
+        );
 
-    if (popAfterSave) {
-      Navigator.of(context).maybePop();
+      if (popAfterSave) {
+        Navigator.of(context).maybePop();
+      }
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _isSyncing = false);
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(e.toString()),
+            behavior: SnackBarBehavior.floating,
+            margin: const EdgeInsets.fromLTRB(16, 0, 16, 94),
+          ),
+        );
     }
   }
 

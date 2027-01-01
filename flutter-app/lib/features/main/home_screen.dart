@@ -66,7 +66,15 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _handleRefresh() async {
-    if (!AppConfig.useMockMode) return;
+    if (!AppConfig.useMockMode) {
+      if (mounted) setState(() => _isLoading = true);
+      await Future.wait<void>([
+        MockStage4Controller.instance.loadFromBackend(),
+        MockProjectsController.instance.loadFromBackend(refreshLive: true),
+      ]);
+      if (mounted) setState(() => _isLoading = false);
+      return;
+    }
     _loadingTimer?.cancel();
     if (mounted) {
       setState(() => _isLoading = true);
@@ -211,7 +219,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                     ),
                                     const SizedBox(height: 1),
                                     Text(
-                                      'Halo, ${profileStore.fullName} • ${MockProjectsController.studentProdiShort}',
+                                      'Halo, ${profileStore.fullName} • ${profileStore.prodiShort}',
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       style: GoogleFonts.plusJakartaSans(
@@ -641,12 +649,14 @@ class _HomeScreenState extends State<HomeScreen> {
 
         const SizedBox(height: 14),
 
-        // Quick Stats Row: 12 Cocok Tinggi | 2 Proyek Aktif | 94% Skor GitHub
+        // Quick Stats Row: Cocok Tinggi | Proyek Aktif | Skor GitHub
         Row(
           children: [
             Expanded(
               child: _QuickStatCard(
-                value: '12',
+                value: AppConfig.useMockMode
+                    ? '12'
+                    : '${store.allProjects.where((p) => p.matchScore >= 60).length}',
                 label: 'Cocok Tinggi',
                 valueColor: primaryBlue,
                 isDark: isDark,
@@ -664,7 +674,7 @@ class _HomeScreenState extends State<HomeScreen> {
             const SizedBox(width: 10),
             Expanded(
               child: _QuickStatCard(
-                value: '94%',
+                value: '${MockStage4Controller.instance.githubScore}%',
                 label: 'Skor GitHub',
                 valueColor: headingColor,
                 isDark: isDark,

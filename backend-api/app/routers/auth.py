@@ -9,11 +9,15 @@ from app.core.deps import get_current_user
 from app.core.security import get_password_hash, verify_password, create_access_token
 from app.models.models import User, MahasiswaProfile
 from app.schemas.schemas import UserRegister, UserLogin, Token
+from app.services.oauth_service import is_placeholder_github
 
 router = APIRouter(prefix="/auth", tags=["Autentikasi (FR-01)"])
 
 def _serialize_auth_user(user: User, profile: Optional[MahasiswaProfile]) -> dict:
     """Bangun payload user terstandar untuk respons autentikasi web & mobile."""
+    gh_username = None
+    if profile and profile.github_username and not is_placeholder_github(profile.github_username):
+        gh_username = profile.github_username
     return {
         "id": user.id,
         "email": user.email,
@@ -21,7 +25,7 @@ def _serialize_auth_user(user: User, profile: Optional[MahasiswaProfile]) -> dic
         "name": profile.full_name if profile else settings.ADMIN_NAME,
         "full_name": profile.full_name if profile else settings.ADMIN_NAME,
         "nim": profile.nim if profile else None,
-        "github_username": profile.github_username if profile else None,
+        "github_username": gh_username,
     }
 
 @router.post("/register", response_model=Token, status_code=status.HTTP_201_CREATED)

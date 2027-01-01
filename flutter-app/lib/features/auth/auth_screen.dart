@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../../core/config/app_config.dart';
 import '../../core/motion/app_routes.dart';
 import '../../core/services/api_service.dart';
@@ -9,7 +10,6 @@ import '../../core/theme/app_colors.dart';
 import '../../core/widgets/brand_logo.dart';
 import '../../core/widgets/curved_header_clipper.dart';
 import '../../core/widgets/social_icons.dart';
-import '../main/main_layout.dart';
 import '../main/main_shell_screen.dart';
 
 enum _AuthLoadingAction { primary, google, github }
@@ -261,10 +261,51 @@ class _AuthScreenState extends State<AuthScreen>
 
     // Mode Backend Asli (`useMockMode == false`)
     if (action != _AuthLoadingAction.primary) {
+      final provider =
+          action == _AuthLoadingAction.google ? 'google' : 'github';
       setState(() {
-        _errorMessage =
-            'Login Google/GitHub memerlukan integrasi OAuth backend aktif.';
+        _errorMessage = null;
+        _loadingAction = action;
       });
+      try {
+        final authUrl = await ApiService.instance.getOAuthAuthorizationUrl(
+          provider,
+          client: 'mobile',
+        );
+        if (!mounted) return;
+        final uri = Uri.tryParse(authUrl);
+        if (uri == null) {
+          setState(() {
+            _loadingAction = null;
+            _errorMessage = 'URL otorisasi OAuth dari server tidak valid.';
+          });
+          return;
+        }
+        final launched = await launchUrl(
+          uri,
+          mode: LaunchMode.externalApplication,
+        );
+        if (!mounted) return;
+        setState(() {
+          _loadingAction = null;
+          if (!launched) {
+            _errorMessage =
+                'Gagal membuka browser untuk login ${provider == 'google' ? 'Google' : 'GitHub'}.';
+          }
+        });
+      } on ApiException catch (e) {
+        if (!mounted) return;
+        setState(() {
+          _loadingAction = null;
+          _errorMessage = e.message;
+        });
+      } catch (e) {
+        if (!mounted) return;
+        setState(() {
+          _loadingAction = null;
+          _errorMessage = e.toString();
+        });
+      }
       return;
     }
 
@@ -360,12 +401,10 @@ class _AuthScreenState extends State<AuthScreen>
 
     // Navigasi langsung dengan overlap fade-in agar background Royal Blue tetap
     // kontinu dan tidak pernah muncul layar putih kosong di antara Login -> Beranda.
-    const Widget destination = AppConfig.useMockMode
-        ? MainShellScreen(
-            animateNavbarEntrance: true,
-            skipInitialSkeleton: true,
-          )
-        : MainLayout();
+    const Widget destination = MainShellScreen(
+      animateNavbarEntrance: true,
+      skipInitialSkeleton: true,
+    );
 
     Navigator.of(context).pushReplacement(
       PageRouteBuilder<void>(

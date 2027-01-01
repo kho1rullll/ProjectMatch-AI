@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../config/app_config.dart';
+import '../services/api_service.dart';
 
 /// State controller global untuk sesi lokal mahasiswa ProjectMatch AI.
 ///
@@ -151,6 +153,9 @@ class AppSessionController extends ChangeNotifier {
     final cleaned = _sanitizeGithubInput(rawInput);
     final prefs = await _ensurePrefs();
     if (cleaned.isEmpty) {
+      if (!AppConfig.useMockMode && _githubUsername.isNotEmpty) {
+        // Pada mode live, 1 akun = 1 GitHub permanen di backend; hanya putuskan tampilan lokal jika diizinkan.
+      }
       _isGithubConnected = false;
       _githubUsername = '';
       notifyListeners();
@@ -163,6 +168,10 @@ class AppSessionController extends ChangeNotifier {
         } catch (_) {}
       }
       return;
+    }
+
+    if (!AppConfig.useMockMode) {
+      await ApiService.instance.syncGitHub(githubUsername: cleaned);
     }
 
     _isGithubConnected = true;
@@ -207,11 +216,18 @@ class AppSessionController extends ChangeNotifier {
     _isLoggedIn = true;
     _hasSeenOnboarding = true;
 
+    String? resolvedGithub = githubUsername;
+    if (!AppConfig.useMockMode &&
+        (resolvedGithub == null || resolvedGithub.trim().isEmpty)) {
+      resolvedGithub = ApiService.instance.currentUser.value?.githubUsername;
+    }
+
     String? cleanedGithub;
-    if (githubUsername != null && githubUsername.trim().isNotEmpty) {
-      final cleaned = githubUsername.trim().replaceFirst(RegExp(r'^@'), '');
+    if (resolvedGithub != null && resolvedGithub.trim().isNotEmpty) {
+      final cleaned = _sanitizeGithubInput(resolvedGithub);
       if (cleaned.isNotEmpty) {
         _githubUsername = cleaned;
+        _isGithubConnected = true;
         cleanedGithub = cleaned;
       }
     }
@@ -223,14 +239,18 @@ class AppSessionController extends ChangeNotifier {
         await prefs.setBool(_isLoggedInKey, true);
         await prefs.setBool(_hasSeenOnboardingKey, true);
         if (cleanedGithub != null) {
+          await prefs.setBool(_isGithubConnectedKey, true);
           await prefs.setString(_githubUsernameKey, cleanedGithub);
         }
       } catch (_) {}
     }
   }
 
-  /// Keluar dari sesi lokal (tetap mempertahankan [hasSeenOnboarding]).
+  /// Keluar dari sesi lokal & backend (tetap mempertahankan [hasSeenOnboarding]).
   Future<void> logout() async {
+    if (!AppConfig.useMockMode) {
+      await ApiService.instance.logout();
+    }
     await setLoggedIn(false);
   }
 

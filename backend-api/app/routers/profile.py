@@ -1,4 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException, BackgroundTasks, status
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 from app.core.database import get_db
 from app.core.deps import get_current_user, get_current_mahasiswa_profile
@@ -9,13 +10,14 @@ from app.services.groq_service import groq_service
 from app.services.embedding_service import embedding_service
 from app.services.matching_engine import matching_engine
 from app.services.notification_service import notification_service
+from app.services.oauth_service import is_placeholder_github
 
 router = APIRouter(prefix="/profiles", tags=["Manajemen Profil & GitHub (FR-02, FR-03)"])
 
 async def run_github_portfolio_pipeline(profile_id: str, db: Session):
     """Pipeline latar belakang asinkron: GitHub REST API -> Groq Synthesizer -> Embedding -> Semantic Matches (FR-03, FR-06, FR-09)."""
     profile = db.query(MahasiswaProfile).filter(MahasiswaProfile.id == profile_id).first()
-    if not profile:
+    if not profile or is_placeholder_github(profile.github_username):
         return
 
     try:
@@ -131,15 +133,16 @@ def update_my_profile(
     if req.angkatan is not None:
         profile.angkatan = req.angkatan
     if req.github_username is not None and req.github_username.strip() != profile.github_username:
-        # Aturan: 1 Akun = 1 GitHub permanen
-        if profile.github_username:
+        target_username = req.github_username.strip()
+        # Aturan: 1 Akun = 1 GitHub permanen (kecuali masih placeholder dari Google OAuth)
+        if profile.github_username and not is_placeholder_github(profile.github_username):
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail=f"Akun GitHub sudah terikat permanen pada akun ini (@{profile.github_username}) dan tidak dapat diubah (Kebijakan 1 Akun = 1 GitHub)."
             )
-        # Jika belum pernah memiliki username GitHub, pastikan unik secara global
+        # Jika belum pernah memiliki username GitHub asli, pastikan unik secara global
         existing = db.query(MahasiswaProfile).filter(
-            MahasiswaProfile.github_username == req.github_username.strip(),
+            func.lower(MahasiswaProfile.github_username) == target_username.lower(),
             MahasiswaProfile.id != profile.id
         ).first()
         if existing:
@@ -147,7 +150,7 @@ def update_my_profile(
                 status_code=status.HTTP_409_CONFLICT,
                 detail="Username GitHub tersebut sudah digunakan oleh akun lain."
             )
-        profile.github_username = req.github_username.strip()
+        profile.github_username = target_username
         profile.processing_status = "pending"
 
     db.commit()
@@ -163,7 +166,7 @@ async def sync_github_profile(
 ):
     """FR-02, FR-03: Memvalidasi akun GitHub dan memicu sintesis portofolio + embedding di latar belakang."""
     # Aturan: 1 Akun Mahasiswa Hanya Bisa Menautkan & Menyinkronkan 1 Akun GitHub
-    if profile.github_username:
+    if profile.github_username and not is_placeholder_github(profile.github_username):
         # Jika akun sudah punya GitHub terikat dan request mencoba mengganti ke username lain: TOLAK
         if req and req.github_username and req.github_username.strip().lower() != profile.github_username.lower():
             raise HTTPException(
@@ -171,7 +174,7 @@ async def sync_github_profile(
                 detail=f"Satu akun hanya dapat disinkronkan dengan 1 akun GitHub permanen (@{profile.github_username}). Anda tidak dapat mengganti atau menyinkronkan akun GitHub lain."
             )
     else:
-        # Jika akun baru dan belum memiliki GitHub terikat, tautkan untuk pertama kali
+        # Jika akun baru / hasil Google OAuth dan belum memiliki GitHub asli terikat, tautkan untuk pertama kali
         if not req or not req.github_username or not req.github_username.strip():
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
@@ -179,7 +182,7 @@ async def sync_github_profile(
             )
         target_username = req.github_username.strip()
         existing = db.query(MahasiswaProfile).filter(
-            MahasiswaProfile.github_username == target_username,
+            func.lower(MahasiswaProfile.github_username) == target_username.lower(),
             MahasiswaProfile.id != profile.id
         ).first()
         if existing:

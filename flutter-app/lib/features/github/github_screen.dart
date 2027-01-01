@@ -3,8 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../core/config/app_config.dart';
+import '../../core/data/mock_projects_data.dart';
 import '../../core/data/mock_stage4_data.dart';
 import '../../core/motion/app_routes.dart';
+import '../../core/services/api_service.dart';
 import '../../core/state/app_session_controller.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/app_skeleton_wrapper.dart';
@@ -56,6 +58,46 @@ class _GithubScreenState extends State<GithubScreen>
     _loadingTimer?.cancel();
     if (mounted) setState(() => _isLoading = true);
     _spinController.repeat();
+    if (!AppConfig.useMockMode) {
+      try {
+        final ghUser = AppSessionController.instance.githubUsername;
+        await ApiService.instance.syncGitHub(
+          githubUsername: ghUser.isNotEmpty ? ghUser : null,
+        );
+        await Future.wait<void>([
+          MockStage4Controller.instance.loadFromBackend(),
+          MockProjectsController.instance.loadFromBackend(),
+        ]);
+        if (!mounted) return;
+        _spinController.stop();
+        _spinController.reset();
+        MockStage4Controller.instance.markGithubSyncedJustNow();
+        setState(() => _isLoading = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'Repositori @${AppSessionController.instance.githubUsername} berhasil disinkronkan.',
+            ),
+            behavior: SnackBarBehavior.floating,
+            margin: const EdgeInsets.only(bottom: 96, left: 16, right: 16),
+          ),
+        );
+      } catch (e) {
+        if (!mounted) return;
+        _spinController.stop();
+        _spinController.reset();
+        setState(() => _isLoading = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(e.toString()),
+            behavior: SnackBarBehavior.floating,
+            margin: const EdgeInsets.only(bottom: 96, left: 16, right: 16),
+          ),
+        );
+      }
+      return;
+    }
+
     await Future<void>.delayed(const Duration(milliseconds: 650));
     if (!mounted) return;
     _spinController.stop();
@@ -590,6 +632,7 @@ class _GithubScreenState extends State<GithubScreen>
     required Key key,
     required bool isDark,
   }) {
+    final store = MockStage4Controller.instance;
     final cardBg = isDark ? AppColors.cardDark : AppColors.cardLight;
     final borderColor =
         isDark ? AppColors.borderDark : AppColors.borderLightSubtle;
@@ -626,7 +669,7 @@ class _GithubScreenState extends State<GithubScreen>
               children: [
                 Expanded(
                   child: _GithubStatCell(
-                    value: '94%',
+                    value: '${store.githubScore}%',
                     label: 'Skor GitHub',
                     color: primaryBlue,
                     mutedColor: mutedColor,
@@ -635,7 +678,7 @@ class _GithubScreenState extends State<GithubScreen>
                 VerticalDivider(color: borderColor, width: 1, thickness: 1),
                 Expanded(
                   child: _GithubStatCell(
-                    value: '14',
+                    value: '${store.githubRepoCount}',
                     label: 'Repo Publik',
                     color: headingColor,
                     mutedColor: mutedColor,
@@ -644,7 +687,7 @@ class _GithubScreenState extends State<GithubScreen>
                 VerticalDivider(color: borderColor, width: 1, thickness: 1),
                 Expanded(
                   child: _GithubStatCell(
-                    value: '248',
+                    value: '${store.githubCommitCount}',
                     label: 'Commit 90 Hari',
                     color: AppColors.success,
                     mutedColor: mutedColor,
@@ -716,7 +759,7 @@ class _GithubScreenState extends State<GithubScreen>
                 ],
               ),
               const SizedBox(height: 14),
-              ...MockStage4Controller.githubSkillDistributions.map((item) {
+              ...store.skillDistributions.map((item) {
                 return Padding(
                   padding: const EdgeInsets.only(bottom: 12),
                   child: Column(
@@ -772,7 +815,7 @@ class _GithubScreenState extends State<GithubScreen>
               Wrap(
                 spacing: 7,
                 runSpacing: 7,
-                children: MockStage4Controller.githubDetectedTags.map((tag) {
+                children: store.detectedTags.map((tag) {
                   return Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 10,
@@ -830,7 +873,7 @@ class _GithubScreenState extends State<GithubScreen>
         const SizedBox(height: 12),
 
         // Repo Cards
-        ...MockStage4Controller.githubAnalyzedRepos.map((repo) {
+        ...store.analyzedRepos.map((repo) {
           return Padding(
             padding: const EdgeInsets.only(bottom: 12),
             child: Container(

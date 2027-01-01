@@ -16,9 +16,10 @@ dependencies:
   shared_preferences: ^2.5.5
   url_launcher: ^6.3.1
   web_socket_channel: ^3.0.3
-  flutter_native_splash: ^2.4.8
+  flutter_native_splash: ^2.4.7
   skeletonizer: ^3.0.0
   smooth_page_indicator: ^3.0.0
+  app_links: ^7.0.0
 
 dev_dependencies:
   flutter_test:

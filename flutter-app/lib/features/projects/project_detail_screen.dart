@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:url_launcher/url_launcher.dart';
+import '../../core/config/app_config.dart';
 import '../../core/data/mock_projects_data.dart';
 import '../../core/motion/app_routes.dart';
 import '../../core/state/app_session_controller.dart';
@@ -541,6 +543,16 @@ class ProjectDetailScreen extends StatelessWidget {
                           onPressed: () {
                             if (isApplied) return;
                             store.markApplied(project.id);
+                            if (!AppConfig.useMockMode &&
+                                project.shareUrl.startsWith('http')) {
+                              final uri = Uri.tryParse(project.shareUrl);
+                              if (uri != null) {
+                                launchUrl(
+                                  uri,
+                                  mode: LaunchMode.externalApplication,
+                                ).catchError((_) => false);
+                              }
+                            }
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
                                 content: Text(
@@ -801,8 +813,11 @@ class ProjectDetailScreen extends StatelessWidget {
                     const SizedBox(width: 8),
                     ElevatedButton.icon(
                       onPressed: () {
+                        final fullLink = project.shareUrl.startsWith('http')
+                            ? project.shareUrl
+                            : 'https://${project.shareUrl}';
                         Clipboard.setData(
-                          ClipboardData(text: 'https://${project.shareUrl}'),
+                          ClipboardData(text: fullLink),
                         ).catchError((_) {});
                         if (sheetContext.mounted) {
                           Navigator.of(sheetContext).pop();

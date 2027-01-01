@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import '../config/app_config.dart';
+import '../models/student_models.dart';
+import '../services/api_service.dart';
 import '../state/app_session_controller.dart';
 
 /// Status undangan kolaborasi atau lamaran proyek pada tab Komunitas (`07`/`07D`).
@@ -651,67 +654,121 @@ class MockStage4Controller extends ChangeNotifier {
   late List<MockApplicationStatus> _applicationStatuses;
   late List<MockNotificationItem> _notifications;
 
-  void _resetInternal() {
-    _fullName = defaultFullName;
-    _nim = defaultNim;
-    _angkatan = defaultAngkatan;
-    _programStudi = defaultProgramStudi;
-    _email = defaultEmail;
-    _bio = defaultBio;
-    _readyToCollaborate = true;
-    _portfolioLink = defaultPortfolioLink;
-    _autoDetectGithubSkills = true;
-    _primarySkills = ['Python', 'Flutter', 'FastAPI', 'ML/AI', 'Docker'];
-    _projectInterests = {'AI / ML', 'Mobile App', 'Backend API'};
-    _lastGithubSyncLabel = '5 menit lalu';
+  late int _githubScore;
+  late int _githubRepoCount;
+  late int _githubCommitCount;
+  late List<MockSkillDistribution> _skillDistributions;
+  late List<String> _detectedTags;
+  late List<MockGithubRepo> _analyzedRepos;
+  bool _isLoadingLive = false;
+  bool _hasLoadedLive = false;
 
-    _savedPeerIds = _seedPeers
-        .where((p) => p.defaultSaved)
-        .map((p) => p.id)
-        .toSet();
+  void _resetInternal() {
+    if (AppConfig.useMockMode) {
+      _fullName = defaultFullName;
+      _nim = defaultNim;
+      _angkatan = defaultAngkatan;
+      _programStudi = defaultProgramStudi;
+      _email = defaultEmail;
+      _bio = defaultBio;
+      _readyToCollaborate = true;
+      _portfolioLink = defaultPortfolioLink;
+      _autoDetectGithubSkills = true;
+      _primarySkills = ['Python', 'Flutter', 'FastAPI', 'ML/AI', 'Docker'];
+      _projectInterests = {'AI / ML', 'Mobile App', 'Backend API'};
+      _lastGithubSyncLabel = '5 menit lalu';
+      _githubScore = 94;
+      _githubRepoCount = 14;
+      _githubCommitCount = 420;
+      _skillDistributions = List<MockSkillDistribution>.from(
+        githubSkillDistributions,
+      );
+      _detectedTags = List<String>.from(githubDetectedTags);
+      _analyzedRepos = List<MockGithubRepo>.from(githubAnalyzedRepos);
+    } else {
+      final user = ApiService.instance.currentUser.value;
+      _fullName = (user != null && user.fullName.trim().isNotEmpty)
+          ? user.fullName.trim()
+          : 'Mahasiswa';
+      _nim = (user?.nim != null && user!.nim!.trim().isNotEmpty)
+          ? user.nim!.trim()
+          : '-';
+      _angkatan = '2025';
+      _programStudi = 'D3 Teknik Informatika • PSDKU Madiun UNS';
+      _email = user?.email ?? '';
+      _bio = '';
+      _readyToCollaborate = true;
+      _portfolioLink = (user?.githubUsername != null &&
+              user!.githubUsername!.isNotEmpty)
+          ? 'github.com/${user.githubUsername}'
+          : '';
+      _autoDetectGithubSkills = true;
+      _primarySkills = [];
+      _projectInterests = {'AI / ML', 'Mobile App', 'Backend API'};
+      _lastGithubSyncLabel = 'Belum disinkronkan';
+      _githubScore = 0;
+      _githubRepoCount = 0;
+      _githubCommitCount = 0;
+      _skillDistributions = const [];
+      _detectedTags = const [];
+      _analyzedRepos = const [];
+    }
+
+    _savedPeerIds = AppConfig.useMockMode
+        ? _seedPeers
+            .where((p) => p.defaultSaved)
+            .map((p) => p.id)
+            .toSet()
+        : <String>{};
     _invitedPeerIds = <String>{};
 
-    _incomingInvitations = [
-      const MockIncomingInvitation(
-        id: 'inv-alya',
-        senderPeerId: 'peer-alya',
-        senderName: 'Alya Safitri',
-        senderInitials: 'AS',
-        avatarColor: Color(0xFF2563EB),
-        projectTitle: 'Tim Chatbot Akademik RAG',
-        roleLabel: 'Mobile Flutter Dev',
-        matchScore: 96,
-        message: '"Halo Rafi, butuh bantuan integrasi UI Flutter & API."',
-      ),
-      const MockIncomingInvitation(
-        id: 'inv-bagas',
-        senderPeerId: 'peer-fajar',
-        senderName: 'Bagas Pratama',
-        senderInitials: 'BG',
-        avatarColor: Color(0xFF4F46E5),
-        projectTitle: 'Smart Campus Vision',
-        roleLabel: 'Frontend & IoT',
-        matchScore: 92,
-        timeAgo: '3 jam lalu',
-      ),
-    ];
+    _incomingInvitations = AppConfig.useMockMode
+        ? [
+            const MockIncomingInvitation(
+              id: 'inv-alya',
+              senderPeerId: 'peer-alya',
+              senderName: 'Alya Safitri',
+              senderInitials: 'AS',
+              avatarColor: Color(0xFF2563EB),
+              projectTitle: 'Tim Chatbot Akademik RAG',
+              roleLabel: 'Mobile Flutter Dev',
+              matchScore: 96,
+              message: '"Halo Rafi, butuh bantuan integrasi UI Flutter & API."',
+            ),
+            const MockIncomingInvitation(
+              id: 'inv-bagas',
+              senderPeerId: 'peer-fajar',
+              senderName: 'Bagas Pratama',
+              senderInitials: 'BG',
+              avatarColor: Color(0xFF4F46E5),
+              projectTitle: 'Smart Campus Vision',
+              roleLabel: 'Frontend & IoT',
+              matchScore: 92,
+              timeAgo: '3 jam lalu',
+            ),
+          ]
+        : <MockIncomingInvitation>[];
 
-    _applicationStatuses = [
-      const MockApplicationStatus(
-        id: 'app-smart-grid',
-        title: 'Proyek Smart Grid Dashboard',
-        subtitle: 'Lab Rekayasa Energi • Dikirim kemarin',
-        status: InvitationStatus.pending,
-      ),
-      const MockApplicationStatus(
-        id: 'app-chatbot-rag',
-        title: 'Tim Chatbot Akademik RAG',
-        subtitle: 'Kolaborasi Tim • Diterima 2 hari lalu',
-        status: InvitationStatus.accepted,
-      ),
-    ];
+    _applicationStatuses = AppConfig.useMockMode
+        ? [
+            const MockApplicationStatus(
+              id: 'app-smart-grid',
+              title: 'Proyek Smart Grid Dashboard',
+              subtitle: 'Lab Rekayasa Energi • Dikirim kemarin',
+              status: InvitationStatus.pending,
+            ),
+            const MockApplicationStatus(
+              id: 'app-chatbot-rag',
+              title: 'Tim Chatbot Akademik RAG',
+              subtitle: 'Kolaborasi Tim • Diterima 2 hari lalu',
+              status: InvitationStatus.accepted,
+            ),
+          ]
+        : <MockApplicationStatus>[];
 
-    _notifications = _buildSeedNotifications();
+    _notifications = AppConfig.useMockMode
+        ? _buildSeedNotifications()
+        : <MockNotificationItem>[];
   }
 
   List<MockNotificationItem> _buildSeedNotifications() {
@@ -795,6 +852,14 @@ class MockStage4Controller extends ChangeNotifier {
   String get nim => _nim;
   String get angkatan => _angkatan;
   String get programStudi => _programStudi;
+  String get prodiShort {
+    final lower = _programStudi.toLowerCase();
+    if (lower.contains('d3 teknik informatika') && lower.contains('uns')) {
+      return 'D3 TI UNS';
+    }
+    if (_programStudi.length <= 18) return _programStudi;
+    return '${_programStudi.substring(0, 15)}...';
+  }
   String get email => _email;
   String get bio => _bio;
   bool get readyToCollaborate => _readyToCollaborate;
@@ -803,6 +868,169 @@ class MockStage4Controller extends ChangeNotifier {
   List<String> get primarySkills => List<String>.unmodifiable(_primarySkills);
   Set<String> get projectInterests => Set<String>.unmodifiable(_projectInterests);
   String get lastGithubSyncLabel => _lastGithubSyncLabel;
+  int get githubScore => _githubScore;
+  int get githubRepoCount => _githubRepoCount;
+  int get githubCommitCount => _githubCommitCount;
+  List<MockSkillDistribution> get skillDistributions =>
+      List<MockSkillDistribution>.unmodifiable(_skillDistributions);
+  List<String> get detectedTags => List<String>.unmodifiable(_detectedTags);
+  List<MockGithubRepo> get analyzedRepos =>
+      List<MockGithubRepo>.unmodifiable(_analyzedRepos);
+  bool get isLoadingLive => _isLoadingLive;
+  bool get hasLoadedLive => _hasLoadedLive;
+
+  Future<void> loadFromBackend() async {
+    if (AppConfig.useMockMode) return;
+    if (_isLoadingLive) return;
+    _isLoadingLive = true;
+    notifyListeners();
+
+    try {
+      final results = await Future.wait<dynamic>([
+        ApiService.instance.getMyProfile(),
+        ApiService.instance
+            .getNotifications()
+            .catchError((_) => <AppNotification>[]),
+      ]);
+
+      final profile = results[0] as StudentProfile;
+      final apiNotifs = results[1] as List<AppNotification>;
+      final user = ApiService.instance.currentUser.value;
+
+      _fullName = profile.fullName.trim().isNotEmpty
+          ? profile.fullName.trim()
+          : (user?.fullName ?? 'Mahasiswa');
+      _nim = profile.nim.trim().isNotEmpty ? profile.nim.trim() : '-';
+      _angkatan = (profile.angkatan ?? 2025).toString();
+      _programStudi = (profile.programStudi != null &&
+              profile.programStudi!.trim().isNotEmpty)
+          ? profile.programStudi!.trim()
+          : 'D3 Teknik Informatika • PSDKU Madiun UNS';
+      _email = user?.email ?? _email;
+
+      final gh = profile.githubData;
+      final extracted = profile.extractedSkills;
+
+      if (extracted != null) {
+        if (extracted.strengthsSummary.trim().isNotEmpty) {
+          _bio = extracted.strengthsSummary.trim();
+        } else if (extracted.headline.trim().isNotEmpty) {
+          _bio = extracted.headline.trim();
+        }
+        if (extracted.technicalSkills.isNotEmpty) {
+          _primarySkills = extracted.technicalSkills
+              .map((s) => s.name)
+              .where((s) => s.trim().isNotEmpty)
+              .toList();
+          _detectedTags = _primarySkills.take(10).toList();
+        }
+        if (extracted.radarCompetencies.isNotEmpty) {
+          final vals = extracted.radarCompetencies.values;
+          final avg = vals.reduce((a, b) => a + b) / vals.length;
+          _githubScore = avg.round().clamp(0, 100);
+        } else if (extracted.technicalSkills.isNotEmpty) {
+          final avg = extracted.technicalSkills
+                  .map((s) => s.level)
+                  .reduce((a, b) => a + b) /
+              extracted.technicalSkills.length;
+          _githubScore = avg.round().clamp(0, 100);
+        }
+      }
+
+      if (gh != null) {
+        _githubRepoCount = gh.totalRepositories;
+        _githubCommitCount = gh.totalCommits;
+        const palette = [
+          Color(0xFF2563EB),
+          Color(0xFF06B6D4),
+          Color(0xFF6366F1),
+          Color(0xFF10B981),
+          Color(0xFFF59E0B),
+        ];
+        final entries = gh.languagesBreakdown.entries.toList()
+          ..sort((a, b) => b.value.compareTo(a.value));
+        final totalVal = entries.fold<double>(0, (acc, e) => acc + e.value);
+        var idx = 0;
+        _skillDistributions = entries.take(5).map((e) {
+          final pct = totalVal > 0 && e.value <= 1.01
+              ? (e.value * 100).round()
+              : (totalVal > 0 ? ((e.value / totalVal) * 100).round() : 0);
+          final color = palette[idx % palette.length];
+          idx++;
+          return MockSkillDistribution(
+            label: e.key,
+            percent: pct.clamp(1, 100),
+            color: color,
+          );
+        }).toList();
+
+        _analyzedRepos = gh.topRepositories.map((r) {
+          return MockGithubRepo(
+            name: r.name,
+            description: r.description,
+            badgeLabel: r.language.isNotEmpty ? r.language : 'Repo',
+            badgeColor: const Color(0xFF2563EB),
+            tags: r.topics.isNotEmpty ? r.topics.take(4).toList() : [r.language],
+            stars: r.stars,
+            updatedAgo: 'Sinkron',
+          );
+        }).toList();
+      }
+
+      final ghUsername = profile.githubUsername.trim().isNotEmpty
+          ? profile.githubUsername.trim()
+          : (gh?.username ?? '');
+      if (ghUsername.isNotEmpty) {
+        _portfolioLink = 'github.com/$ghUsername';
+        _lastGithubSyncLabel = profile.processingStatus == 'done'
+            ? 'Tersinkronisasi'
+            : (profile.processingStatus == 'processing'
+                ? 'Sedang diproses AI'
+                : 'Menunggu sinkronisasi');
+        await AppSessionController.instance.completeLogin(
+          githubUsername: ghUsername,
+        );
+      } else {
+        await AppSessionController.instance.setGithubConnected(false);
+      }
+
+      _notifications = apiNotifs.map((n) {
+        return MockNotificationItem(
+          id: n.id,
+          title: n.title,
+          body: n.message,
+          timeLabel: _formatTimeLabel(n.createdAt),
+          category: n.type == 'match_result'
+              ? NotificationCategory.proyek
+              : NotificationCategory.lamaran,
+          iconType: n.type == 'match_result'
+              ? NotificationIconType.github
+              : NotificationIconType.accepted,
+          isRead: n.isRead,
+        );
+      }).toList();
+
+      await AppSessionController.instance.setUnreadNotifications(
+        _notifications.where((n) => !n.isRead).length,
+      );
+      _hasLoadedLive = true;
+    } catch (_) {
+      // Tetap pertahankan data terakhir jika jaringan bermasalah
+    } finally {
+      _isLoadingLive = false;
+      notifyListeners();
+    }
+  }
+
+  static String _formatTimeLabel(String raw) {
+    final parsed = DateTime.tryParse(raw);
+    if (parsed == null) return 'Baru saja';
+    final diff = DateTime.now().difference(parsed.toLocal());
+    if (diff.inMinutes < 1) return 'Baru saja';
+    if (diff.inHours < 1) return '${diff.inMinutes} menit lalu';
+    if (diff.inDays < 1) return '${diff.inHours} jam lalu';
+    return '${diff.inDays} hari lalu';
+  }
 
   String get initials {
     final parts = _fullName
@@ -817,6 +1045,9 @@ class MockStage4Controller extends ChangeNotifier {
 
   int get profileStrengthPercent {
     final isGithubConnected = AppSessionController.instance.isGithubConnected;
+    if (!AppConfig.useMockMode) {
+      return isGithubConnected ? _githubScore : 0;
+    }
     if (!isGithubConnected) {
       return (48 + (_primarySkills.length * 4)).clamp(45, 72);
     }
@@ -843,6 +1074,23 @@ class MockStage4Controller extends ChangeNotifier {
     _readyToCollaborate = readyToCollaborate;
     _portfolioLink = portfolioLink.trim();
     notifyListeners();
+
+    if (!AppConfig.useMockMode) {
+      ApiService.instance
+          .updateMyProfile(
+            fullName: _fullName,
+            programStudi: _programStudi,
+            angkatan: int.tryParse(_angkatan),
+          )
+          .catchError((_) => StudentProfile(
+                id: '',
+                userId: '',
+                fullName: _fullName,
+                nim: _nim,
+                githubUsername: AppSessionController.instance.githubUsername,
+                processingStatus: 'done',
+              ));
+    }
   }
 
   void setAutoDetectGithubSkills(bool value) {
@@ -965,11 +1213,17 @@ class MockStage4Controller extends ChangeNotifier {
       _notifications.where((n) => !n.isRead).length;
 
   Future<void> markAllNotificationsAsRead() async {
+    final unreadIds = _notifications.where((n) => !n.isRead).map((n) => n.id).toList();
     _notifications = _notifications
         .map((n) => n.isRead ? n : n.copyWith(isRead: true))
         .toList();
     notifyListeners();
     await AppSessionController.instance.markAllNotificationsRead();
+    if (!AppConfig.useMockMode) {
+      for (final id in unreadIds) {
+        ApiService.instance.markNotificationAsRead(id).catchError((_) {});
+      }
+    }
   }
 
   Future<void> markNotificationRead(String id) async {
@@ -980,6 +1234,9 @@ class MockStage4Controller extends ChangeNotifier {
     await AppSessionController.instance.setUnreadNotifications(
       unreadNotificationItemsCount,
     );
+    if (!AppConfig.useMockMode) {
+      ApiService.instance.markNotificationAsRead(id).catchError((_) {});
+    }
   }
 
   Future<void> acceptNotificationInvite(String id) async {

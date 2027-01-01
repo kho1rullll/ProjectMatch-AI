@@ -107,7 +107,9 @@ class ApiService {
     }
 
     final savedUrl = _prefs?.getString(_baseUrlKey);
-    if (savedUrl != null && savedUrl.trim().isNotEmpty) {
+    if (_dartDefineBaseUrl.isNotEmpty) {
+      baseUrl.value = _normalizeBaseUrl(_dartDefineBaseUrl);
+    } else if (savedUrl != null && savedUrl.trim().isNotEmpty) {
       baseUrl.value = _normalizeBaseUrl(savedUrl);
     } else {
       baseUrl.value = _defaultBaseUrl();
@@ -446,6 +448,103 @@ class ApiService {
 
   Future<void> logout() async {
     await clearSession();
+  }
+
+  // ==================== OAUTH 2.0 (Google & GitHub) ====================
+
+  Future<Map<String, dynamic>> getOAuthProviders() async {
+    final data = await _request(
+      'GET',
+      '/auth/oauth/providers',
+      requiresAuth: false,
+    ) as Map<String, dynamic>;
+    return data;
+  }
+
+  Future<String> getOAuthAuthorizationUrl(
+    String provider, {
+    String client = 'mobile',
+    String? redirectTo,
+  }) async {
+    final params = <String, String>{
+      'client': client,
+      'format': 'json',
+    };
+    if (redirectTo != null && redirectTo.trim().isNotEmpty) {
+      params['redirect_to'] = redirectTo.trim();
+    }
+    final query = Uri(queryParameters: params).query;
+    final data = await _request(
+      'GET',
+      '/auth/oauth/$provider/login?$query',
+      requiresAuth: false,
+    ) as Map<String, dynamic>;
+    return (data['authorization_url'] ?? '').toString();
+  }
+
+  Future<AuthUser> loginWithGoogleToken({
+    String? idToken,
+    String? accessToken,
+  }) async {
+    final data = await _request(
+      'POST',
+      '/auth/oauth/google/token',
+      requiresAuth: false,
+      body: {
+        if (idToken != null) 'id_token': idToken,
+        if (accessToken != null) 'access_token': accessToken,
+      },
+    ) as Map<String, dynamic>;
+    final user = AuthUser.fromJson(data['user'] as Map<String, dynamic>);
+    await _saveSession(data['access_token'].toString(), user);
+    return user;
+  }
+
+  Future<AuthUser> loginWithGitHubToken({
+    String? accessToken,
+    String? code,
+    String? redirectUri,
+  }) async {
+    final data = await _request(
+      'POST',
+      '/auth/oauth/github/token',
+      requiresAuth: false,
+      body: {
+        if (accessToken != null) 'access_token': accessToken,
+        if (code != null) 'code': code,
+        if (redirectUri != null) 'redirect_uri': redirectUri,
+      },
+    ) as Map<String, dynamic>;
+    final user = AuthUser.fromJson(data['user'] as Map<String, dynamic>);
+    await _saveSession(data['access_token'].toString(), user);
+    return user;
+  }
+
+  /// Menyelesaikan sesi login dari deep link OAuth callback (`projectmatch://auth/callback`).
+  Future<AuthUser> completeOAuthSession(String accessToken) async {
+    final cleanedToken = accessToken.trim();
+    if (cleanedToken.isEmpty) {
+      throw const ApiException('Token OAuth kosong.', statusCode: 400);
+    }
+
+    final previousToken = _token;
+    _token = cleanedToken;
+    try {
+      final data = await _request('GET', '/auth/me') as Map<String, dynamic>;
+      final user = AuthUser.fromJson(data);
+      if (user.role != 'mahasiswa') {
+        _token = previousToken;
+        throw const ApiException(
+          'Aplikasi mobile saat ini khusus untuk akun Mahasiswa. Gunakan portal website untuk login Admin.',
+          statusCode: 403,
+        );
+      }
+      await _saveSession(cleanedToken, user);
+      return user;
+    } catch (e) {
+      _token = previousToken;
+      rethrow;
+    }
   }
 
   // ==================== PROFILE & GITHUB (FR-02, FR-03) ====================
